@@ -349,10 +349,23 @@ export async function seedDemo(
       .onConflictDoNothing();
   }
 
+  // Factor that keeps every step dated today (fixed times of day) in the past, keeping their order.
+  const todayEnd = Math.max(
+    ...DEMO_CARDS.flatMap((c) => c.steps.filter((st) => st.day === 0).map((st) => {
+      const [h, m] = st.time.split(":").map(Number);
+      return h * 60 + m;
+    })),
+  );
+  const nowMinutes = Math.floor((now.getTime() - dayStart(today, org.timezone).getTime()) / 60_000);
+  const todayScale = Math.min(1, Math.max(0, nowMinutes - 20) / todayEnd);
+
   const instant = (when: When): Date => {
     const day = typeof when.day === "number" ? addDays(today, when.day) : idleDay(today, when.day.idle);
     const [h, m] = when.time.split(":").map(Number);
-    return new Date(dayStart(day, org.timezone).getTime() + (h * 60 + m) * 60_000);
+    let minutes = h * 60 + m;
+    // Today's events must not be dated after `now`: compress today's times of day to end 20 minutes ago.
+    if (day === today) minutes = Math.floor(minutes * todayScale);
+    return new Date(dayStart(day, org.timezone).getTime() + minutes * 60_000);
   };
   const recheck = (days: number | undefined) => (days === undefined ? undefined : addDays(today, days));
 

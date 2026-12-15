@@ -1,0 +1,94 @@
+{
+  "pitch": "Caldo is an open-source shared board that your team updates by talking to its own AI agents over MCP: you say what happened, your agent shows the exact write, you say yes, and the board, the timeline and everyone's day update.",
+  "scenes": [
+    {
+      "id": "01-good-morning",
+      "file": "docs/media/01-good-morning.gif",
+      "kind": "agent",
+      "title": "Good morning: the agent runs your check-in",
+      "caption": "Say \"good morning\" and your agent calls check_in: it shows new requests, the cards you're working on and the stale ones, using the same count as My day in the app.",
+      "duration_s": 24,
+      "start": "/me",
+      "texts": {
+        "user": "good morning",
+        "reply": "Good morning, Ana. 2 things need your attention (same as My day).\n\nNew request\n- BIRCH-3 \"Revisar o texto da página de preços antes do envio\" from Eva (inbox)\n\nYour cards in doing\n- BIRCH-4 \"Gravar o tour de boas-vindas do produto\"\n- SOLAR-3 \"Ligar o domínio example.com na landing nova\", stale: no update in 3 business days. Keep going, set it to waiting, or move it back?\n\nYour last worked day has no check-out. Should I close it first, or do you want to pick what to work on?"
+      },
+      "as": "ana"
+    },
+    {
+      "id": "02-start-work",
+      "file": "docs/media/02-start-work.gif",
+      "kind": "agent",
+      "title": "Start work: reuse the card, don't duplicate it",
+      "caption": "\"I'm taking Eva's pricing copy review.\" The agent searches first, finds the card already on the board, shows the exact write and moves it to doing after a yes.",
+      "duration_s": 24,
+      "start": "/p/BIRCH",
+      "texts": {
+        "user": "I'm taking Eva's pricing page copy review. It's done when my comments are back with her.",
+        "reply": "BIRCH-3 already covers it, so I'll use that card instead of creating a new one.\n\nProject: BIRCH\nCard: BIRCH-3 \"Revisar o texto da página de preços antes do envio\"\nStatus: doing\nDone when: my review comments on the pricing page copy are back with Eva\n\nRecord it?",
+        "yes": "yes",
+        "done": "Done: BIRCH-3 is in doing."
+      },
+      "as": "ana"
+    },
+    {
+      "id": "03-log-progress",
+      "file": "docs/media/03-log-progress.gif",
+      "kind": "agent",
+      "title": "Log progress with a PR link and a mention",
+      "caption": "\"Log it and tell Bruno.\" One update with a PR link and an @mention: the timeline shows the PR chip, and Bruno sees the mention in his check-in.",
+      "duration_s": 24,
+      "start": "/c/SOLAR-3",
+      "texts": {
+        "user": "Progress on the example.com landing: it's serving on the preview with HTTPS, PR 321 is up. Log it and ask Bruno to review.",
+        "reply": "Project: SOLAR\nCard: SOLAR-3 \"Ligar o domínio example.com na landing nova\"\nUpdate: New landing serves on the preview with HTTPS; PR up for review. @bruno can you review it?\nLink: https://github.com/solar-co/web/pull/321\n\nRecord it?",
+        "yes": "yes",
+        "done": "Logged on SOLAR-3; Bruno is mentioned."
+      },
+      "as": "ana"
+    },
+    {
+      "id": "04-hand-off-and-wait",
+      "file": "docs/media/04-hand-off-and-wait.gif",
+      "kind": "agent",
+      "title": "Hand off and wait: one batch, one yes",
+      "caption": "\"Ask Diego to point the DNS; I'm waiting on that until Thursday.\" The agent proposes three writes in a single batch: a card for Diego, a waiting status with a recheck day, and a mention. Diego's My day shows the request immediately.",
+      "duration_s": 33,
+      "start": "/p/SOLAR",
+      "texts": {
+        "user": "I need Diego to point example.com's DNS at the new landing. I'm waiting on that; let's look again Thursday.",
+        "reply": "No card for the DNS yet. 3 writes:\n\n1.\nProject: SOLAR\nCard: \"Point example.com DNS\" (new card)\nOwner: diego\nStatus: todo\nDone when: example.com resolves to the new landing\nDefinition: Origin: SOLAR-3\n\n2.\nProject: SOLAR\nCard: SOLAR-3 \"Ligar o domínio example.com na landing nova\"\nStatus: waiting\nWaiting for: Diego pointing the example.com DNS (the new card)\nRecheck on: Thu, {RECHECK_DAY}\n\n3.\nProject: SOLAR\nCard: SOLAR-3\nUpdate: Waiting on the DNS in the new card; @diego it's yours.\n\nRecord all 3?",
+        "yes": "yes",
+        "done": "Recorded: {NEW_REF} (new, Diego), SOLAR-3 waiting until Thursday, and the mention."
+      },
+      "as": "ana"
+    },
+    {
+      "id": "05-close-with-evidence",
+      "file": "docs/media/05-close-with-evidence.gif",
+      "kind": "agent",
+      "title": "Close with evidence and a size",
+      "caption": "\"Done, comments are in the doc.\" The agent proposes done with the link as evidence and a size, and adds an @mention for the requester. The Activity timeline shows it as Done with the evidence chip.",
+      "duration_s": 27,
+      "start": "/feed?period=today",
+      "texts": {
+        "user": "Finished the pricing copy review, comments are in the doc: https://docs.google.com/document/d/pricing-copy-review. Took about an hour.",
+        "reply": "2 writes:\n\n1.\nProject: BIRCH\nCard: BIRCH-3 \"Revisar o texto da página de preços antes do envio\"\nStatus: done\nEvidence: https://docs.google.com/document/d/pricing-copy-review\nSize: small (up to one hour)\n\n2.\nProject: BIRCH\nCard: BIRCH-3\nUpdate: Review done, comments in the doc. @eva it's back with you.\n\nRecord both?",
+        "yes": "yes",
+        "done": "Recorded on BIRCH-3. Want me to run check-out to close the day?"
+      },
+      "as": "ana"
+    },
+    {
+      "id": "06-ui-tour",
+      "file": "docs/media/06-ui-tour.gif",
+      "kind": "ui",
+      "title": "The web app: read what happened",
+      "caption": "Read-first web UI: the Activity timeline with search and facets, a project page with its open cards, done work and activity, and a card's full history.",
+      "duration_s": 26,
+      "start": "/feed",
+      "texts": {},
+      "as": "ana"
+    }
+  ]
+}

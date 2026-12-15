@@ -1,0 +1,302 @@
+<!doctype html>
+<!--
+  Recording harness (local tooling). record.mjs serves this page at http://localhost:3200/__demo/harness.html
+  through a Playwright route, so the two iframes below are SAME-ORIGIN with the real Caldo app: the session
+  cookie applies and this script can read the app DOM to place highlights. Nothing here ships with the app.
+  ?mode=agent  split screen: agent chat replay on the left, the app on the right (1440x810)
+  ?mode=ui     full-bleed app plus a visible cursor (1280x800)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>caldo demo harness</title>
+<style>
+  :root { --accent: #ff7a1a; --chat-w: 560px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+  body { font-family: ui-sans-serif, -apple-system, "SF Pro Text", system-ui, sans-serif; }
+  #stage { position: relative; display: flex; width: 100vw; height: 100vh; }
+
+  /* ---- agent pane ---- */
+  #chat { display: none; flex: 0 0 var(--chat-w); width: var(--chat-w); height: 100%; flex-direction: column;
+    background: #0f1115; color: #e7e9ee; border-right: 1px solid #262a33; }
+  .agent #chat { display: flex; }
+  #chat header { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 20px;
+    font: 500 15px ui-monospace, "SF Mono", Menlo, monospace; color: #8b93a5; border-bottom: 1px solid #1d212a; }
+  #chat header .dot { width: 9px; height: 9px; border-radius: 50%; background: #3a4150; }
+  #chat header .sp { flex: 1; }
+  #chat header .tag { color: #5f6779; }
+  #viewport { position: relative; flex: 1 1 auto; overflow: hidden; }
+  #viewport::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 36px; z-index: 2; pointer-events: none;
+    background: linear-gradient(#0f1115, rgba(15,17,21,0)); }
+  #log { position: absolute; inset: 0; overflow: hidden; padding: 18px 22px 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+  .msg, .tool { font-size: 17px; line-height: 1.5; }
+  .user { display: flex; gap: 10px; font-family: ui-monospace, "SF Mono", Menlo, monospace; color: #ffffff;
+    background: #181c24; border: 1px solid #262b36; border-radius: 8px; padding: 9px 12px; }
+  #prompt { flex: 0 0 auto; margin: 0 22px 20px; font-size: 17px; line-height: 1.5; min-height: 46px; }
+  .user .p { color: var(--accent); flex: 0 0 auto; }
+  .user .t { white-space: pre-wrap; word-break: break-word; }
+  .caret { display: inline-block; width: 9px; height: 1.05em; margin-left: 1px; vertical-align: -0.15em; background: #e7e9ee; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .tool { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 16.5px; color: #8fd3e8; word-break: break-word; }
+  .tool .head .bul { color: #55c1e0; margin-right: 6px; }
+  .tool .args { color: #7d8597; }
+  .tool .res { margin-top: 2px; color: #7fd49a; padding-left: 20px; }
+  .tool .res.err { color: #ff8a80; }
+  .tool .spin { display: inline-block; width: 1ch; }
+  .agent-msg { color: #e7e9ee; font-family: ui-sans-serif, -apple-system, "SF Pro Text", system-ui, sans-serif; font-size: 18px; line-height: 1.5; }
+  .agent-msg .l { white-space: pre-wrap; word-break: break-word; min-height: 1.5em; }
+  .agent-msg .k { color: #8b93a5; }
+  .agent-msg .h { font-weight: 650; color: #ffffff; }
+
+  /* ---- app pane ---- */
+  #app { position: relative; flex: 1 1 auto; height: 100%; background: #fff; overflow: hidden; }
+  #app iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+  #app iframe.front { opacity: 1; pointer-events: auto; z-index: 1; }
+  #app iframe.fade { transition-duration: 700ms; }
+  #label { position: absolute; bottom: 16px; right: 16px; z-index: 6; padding: 6px 12px; border-radius: 999px; background: rgba(15,17,21,.88); color: #fff;
+    font: 600 15px ui-sans-serif, -apple-system, system-ui, sans-serif; opacity: 0; transition: opacity 300ms; }
+  #label.on { opacity: 1; }
+  #hl { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .hlbox { position: absolute; border: 2px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 4px rgba(255,122,26,.18); opacity: 0; transition: opacity 160ms; }
+  .hlbox.on { opacity: 1; }
+  #cursor { position: absolute; z-index: 9; left: 0; top: 0; width: 26px; height: 26px; pointer-events: none; display: none;
+    transition: transform 650ms cubic-bezier(.45,.05,.25,1); filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+  #cursor.vis { display: block; }
+  #cursor svg { width: 26px; height: 26px; }
+  #cursor .ring { position: absolute; left: -9px; top: -9px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; transform: scale(.4); }
+  #cursor.click .ring { animation: ring 420ms ease-out; }
+  @keyframes ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section id="chat">
+    <header><span class="dot"></span><span>your agent</span><span class="sp"></span><span class="tag">MCP client</span></header>
+    <div id="viewport"><div id="log"></div></div>
+    <div id="prompt" class="user"><span class="p">&rsaquo;</span><span class="t" id="ptext"></span><span class="caret"></span></div>
+  </section>
+  <section id="app">
+    <iframe name="app-a" id="fa" class="front"></iframe>
+    <iframe name="app-b" id="fb"></iframe>
+    <div id="hl"></div>
+    <div id="label"></div>
+    <div id="cursor"><div class="ring"></div>
+      <svg viewBox="0 0 24 24"><path d="M3 2l7.2 18 2.6-7.2L20 10.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+  </section>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get("mode") === "ui" ? "ui" : "agent";
+document.getElementById("stage").className = mode;
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const frames = { a: $("#fa"), b: $("#fb") };
+let frontKey = "a";
+const front = () => frames[frontKey];
+const doc = () => front().contentDocument;
+
+/* Reveal `segments` ([{node, text}]) over `ms` milliseconds, proportional to elapsed time. */
+function reveal(segments, ms, onTick) {
+  const total = segments.reduce((n, s) => n + s.text.length, 0);
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    let shown = 0;
+    const step = () => {
+      const target = ms <= 0 ? total : Math.min(total, Math.ceil(((performance.now() - t0) / ms) * total));
+      if (target !== shown) {
+        let left = target;
+        for (const s of segments) {
+          const n = Math.max(0, Math.min(s.text.length, left));
+          if (s.node.textContent.length !== n) s.node.textContent = s.text.slice(0, n);
+          left -= n;
+        }
+        shown = target;
+        onTick && onTick();
+      }
+      if (shown >= total) resolve(); else requestAnimationFrame(step);
+    };
+    step();
+  });
+}
+
+const log = $("#log");
+const LABEL = /^(Project|Card|Status|Done when|Owner|Definition|Waiting for|Recheck on|Update|Link|Evidence|Size|Requester|Workstream):\s/;
+const chat = {
+  clear() { log.innerHTML = ""; },
+  async user(text, ms) {
+    const pt = $("#ptext");
+    await reveal([{ node: pt, text }], ms);
+    await sleep(300);
+    const d = document.createElement("div");
+    d.className = "msg user";
+    d.innerHTML = '<span class="p">&rsaquo;</span><span class="t"></span>';
+    d.querySelector(".t").textContent = text;
+    log.append(d);
+    pt.textContent = "";
+  },
+  /* Start a tool line. Returns an id for chat.toolDone. */
+  tool(name, args) {
+    const d = document.createElement("div");
+    d.className = "tool";
+    d.innerHTML = '<div class="head"><span class="bul">&#9679;</span><span class="nm"></span> <span class="args"></span></div>';
+    d.querySelector(".nm").textContent = "caldo · " + name;
+    d.querySelector(".args").textContent = args;
+    log.append(d);
+    return (d.id = "tool" + log.querySelectorAll(".tool").length);
+  },
+  toolDone(id, text, ok = true) {
+    const d = document.getElementById(id);
+    const r = document.createElement("div");
+    r.className = "res" + (ok ? "" : " err");
+    r.textContent = (ok ? "✓ " : "✗ ") + text;
+    d.append(r);
+  },
+  async agent(text, ms) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg agent-msg";
+    log.append(wrap);
+    const segs = [];
+    const lines = text.split("\n");
+    // Build every line up front, hidden, so the pane does not jump; reveal fills the text in.
+    const holders = lines.map((line) => {
+      const l = document.createElement("div");
+      l.className = "l";
+      const m = line.match(LABEL);
+      if (m) {
+        const k = document.createElement("span"); k.className = "k";
+        const v = document.createElement("span");
+        l.append(k, v);
+        segs.push({ node: k, text: m[0] }, { node: v, text: line.slice(m[0].length) });
+      } else {
+        const v = document.createElement("span");
+        if (/^(New request|Your cards in doing)$/.test(line)) v.className = "h";
+        l.append(v);
+        segs.push({ node: v, text: line });
+      }
+      return l;
+    });
+    // Append lines lazily: a line is attached when the first character of it is about to show.
+    let attached = 0;
+    const starts = []; let acc = 0;
+    lines.forEach((line, i) => { starts.push(acc); acc += line.length; });
+    const total = acc;
+    const t0 = performance.now();
+    await new Promise((resolve) => {
+      const tick = () => {
+        const target = ms <= 0 ? total : Math.min(total, Math.ceil(((performance.now() - t0) / ms) * total));
+        while (attached < lines.length && starts[attached] <= target) { wrap.append(holders[attached]); attached++; }
+        // reveal by segments up to target
+        let left = target;
+        for (const s of segs) {
+          const n = Math.max(0, Math.min(s.text.length, left));
+          if (s.node.textContent.length !== n) s.node.textContent = s.text.slice(0, n);
+          left -= n;
+        }
+        log.scrollTop = log.scrollHeight;
+        if (target >= total) { while (attached < lines.length) wrap.append(holders[attached++]); resolve(); } else requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  },
+};
+
+/* ---- app pane controls ---- */
+function ready(fr, timeoutMs = 60000) {
+  return new Promise((resolve, reject) => {
+    const t0 = Date.now();
+    const poll = () => {
+      let ok = false;
+      try {
+        const d = fr.contentDocument;
+        ok = d && d.readyState === "complete" && d.querySelector("main h1, .scr h1, h1") && !d.querySelector('[data-nextjs-dialog]');
+      } catch (_) {}
+      if (ok) return setTimeout(resolve, 450);
+      if (Date.now() - t0 > timeoutMs) return reject(new Error("app frame not ready: " + fr.src));
+      setTimeout(poll, 100);
+    };
+    poll();
+  });
+}
+const ui = {
+  front: () => frames[frontKey].name,
+  /* Load `path` in the hidden iframe, then swap. fadeMs > 0 makes a slow crossfade. */
+  async go(path, { fade = false, label = null } = {}) {
+    const back = frontKey === "a" ? frames.b : frames.a;
+    back.classList.toggle("fade", fade);
+    front().classList.toggle("fade", fade);
+    back.src = path;
+    await new Promise((r) => { back.onload = r; });
+    await ready(back);
+    back.classList.add("front"); front().classList.remove("front");
+    frontKey = frontKey === "a" ? "b" : "a";
+    if (label !== null) { $("#label").textContent = label; $("#label").classList.add("on"); } else $("#label").classList.remove("on");
+    await sleep(fade ? 800 : 280);
+  },
+  /* Reload the current page in place (through the hidden iframe, so there is no white flash). */
+  async reload(opts) { return ui.go(front().contentWindow.location.pathname + front().contentWindow.location.search, opts); },
+  settle: () => ready(front()),
+  url: () => front().contentWindow.location.pathname + front().contentWindow.location.search,
+  rectOf(el) {
+    const r = el.getBoundingClientRect(), f = front().getBoundingClientRect(), a = $("#app").getBoundingClientRect();
+    return { x: f.left - a.left + r.left, y: f.top - a.top + r.top, w: r.width, h: r.height };
+  },
+  /* Smallest element matching `within` whose text contains `text` (nth match, 0-based). */
+  find(text, { within = "li, tr, article, tbody > *", nth = 0 } = {}) {
+    const d = doc();
+    const all = [...d.querySelectorAll(within)].filter((e) => e.textContent.includes(text) && e.getBoundingClientRect().height > 0);
+    const inner = all.filter((e) => !all.some((o) => o !== e && e.contains(o)));
+    return inner[nth] || null;
+  },
+  /* Outline an element for `ms` ms. `target` = {text, within?, nth?} or {css, nth?}. Returns false if not found. */
+  async highlight(target, ms = 1200, pad = 3) {
+    let el = null;
+    if (target.css) el = [...doc().querySelectorAll(target.css)][target.nth || 0] || null;
+    else el = ui.find(target.text, target);
+    if (!el) { console.warn("highlight: not found", JSON.stringify(target)); return false; }
+    el.scrollIntoView({ block: "nearest" });
+    await sleep(60);
+    const r = ui.rectOf(el);
+    const b = document.createElement("div");
+    b.className = "hlbox";
+    Object.assign(b.style, { left: r.x - pad + "px", top: r.y - pad + "px", width: r.w + 2 * pad + "px", height: r.h + 2 * pad + "px" });
+    $("#hl").append(b);
+    requestAnimationFrame(() => b.classList.add("on"));
+    await sleep(Math.max(0, ms - 160));
+    b.classList.remove("on");
+    await sleep(160);
+    b.remove();
+    return true;
+  },
+  /* Smooth-scroll the app page by `dy` px over `ms` ms. */
+  async scrollBy(dy, ms) {
+    const w = front().contentWindow, y0 = w.scrollY, t0 = performance.now();
+    await new Promise((resolve) => {
+      const step = () => {
+        const p = Math.min(1, (performance.now() - t0) / ms);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        w.scrollTo(0, y0 + dy * e);
+        if (p < 1) requestAnimationFrame(step); else resolve();
+      };
+      step();
+    });
+  },
+  /* Cursor overlay: move to page (viewport) coordinates, optional click pulse. */
+  async cursorTo(x, y, ms = 650) {
+    const c = $("#cursor"), a = $("#app").getBoundingClientRect();
+    x -= a.left; y -= a.top;
+    if (!c.classList.contains("vis")) { c.style.transitionDuration = "0ms"; c.style.transform = `translate(${x}px, ${y + 60}px)`; c.classList.add("vis"); void c.offsetWidth; }
+    c.style.transitionDuration = ms + "ms";
+    c.style.transform = `translate(${x}px, ${y}px)`;
+    await sleep(ms + 40);
+  },
+  async cursorClick() {
+    const c = $("#cursor"); c.classList.remove("click"); void c.offsetWidth; c.classList.add("click");
+    await sleep(120);
+  },
+  label(text) { const l = $("#label"); if (text) { l.textContent = text; l.classList.add("on"); } else l.classList.remove("on"); },
+};
+window.chat = chat; window.ui = ui; window.harnessReady = true;
+</script>
+</body>
+</html>
