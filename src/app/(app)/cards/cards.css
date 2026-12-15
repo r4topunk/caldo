@@ -1,0 +1,14 @@
+/*
+ * /cards only (app-v3.html "Cards"): the mock's filter buttons hold real selects, a checkbox and a
+ * pager. Semantic tokens only; everything else comes from caldo.css.
+ */
+.filt .fb { cursor: pointer; }
+.filt .fb:has(:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.filt .fb:has(:checked) { background: var(--brand-wash); border-color: var(--brand); }
+.fsel { position: relative; display: inline-flex; align-items: center; }
+.fsel select { appearance: none; border: 0; margin: 0; padding: 0 16px 0 0; background: transparent; color: var(--foreground); font: inherit; font-weight: 500; cursor: pointer; outline: none; }
+.fsel .g { position: absolute; right: 0; pointer-events: none; }
+.filt .inp input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
+
+.pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted-foreground); }
+.pager .fb[aria-disabled="true"] { opacity: 0.4; }

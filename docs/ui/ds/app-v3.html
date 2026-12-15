@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldo: app completo (v3)</title>
+<style>
+/* Design study: the whole app as a read console. Pastel tokens (docs/ui/ds/pastel.md), scoped to .caldo.
+   Static data, no backend. Sidebar and tabs switch screens. */
+.caldo {
+  color-scheme: light;
+  --background: #f8f7f4; --foreground: #37352f; --card: #ffffff; --muted: #f1f0ec; --muted-foreground: #6b6964;
+  --accent: #efeeea; --border: #e6e4df; --input: #8a8780; --destructive: #b32a35;
+  --tag-gray: #e3e2e0; --tag-gray-foreground: #615f5c; --tag-orange: #fadec9; --tag-orange-foreground: #8f5013;
+  --tag-yellow: #fdecc8; --tag-yellow-foreground: #885e00; --tag-green: #dbeddb; --tag-green-foreground: #336f3e;
+  --tag-blue: #d3e5ef; --tag-blue-foreground: #08668e; --tag-purple: #e8deee; --tag-purple-foreground: #754e90;
+  --tag-pink: #f5e0e9; --tag-pink-foreground: #93486e;
+  --alert: #ad5a0e; --alert-foreground: #ffffff; --alert-ink: #8f5013; --alert-wash: #fcf0e4; --wait-wash: #f6f2f9;
+  --avatar-ring: rgb(55 53 47 / 0.18);
+  --brand-l: 0.50; --brand-wash-l: 0.955; --brand-wash-k: 0.25; --brand-h: 265; --brand-c: 0.14;
+  --brand: oklch(var(--brand-l) var(--brand-c) var(--brand-h));
+  --brand-wash: oklch(var(--brand-wash-l) calc(var(--brand-c) * var(--brand-wash-k)) var(--brand-h));
+  --ok: var(--tag-green-foreground);
+  --radius: 10px; --radius-md: 8px; --radius-sm: 6px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+.caldo[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #191919; --foreground: #e1e0dc; --card: #202020; --muted: #262626; --muted-foreground: #a19f9b;
+  --accent: #2c2c2c; --border: #2f2f2f; --input: #74726e; --destructive: #ff8a8a;
+  --tag-gray: #373737; --tag-gray-foreground: #a8a7a3; --tag-orange: #5c3b23; --tag-orange-foreground: #e4aa7e;
+  --tag-yellow: #564328; --tag-yellow-foreground: #dab678; --tag-green: #243d30; --tag-green-foreground: #7bb48e;
+  --tag-blue: #143a4e; --tag-blue-foreground: #71adcf; --tag-purple: #3c2d49; --tag-purple-foreground: #b496d0;
+  --tag-pink: #4e2c3c; --tag-pink-foreground: #d195b0;
+  --alert: #e0904a; --alert-foreground: #191919; --alert-ink: #efb184; --alert-wash: #2e241b; --wait-wash: #29232f;
+  --avatar-ring: rgb(255 255 255 / 0.28);
+  --brand-l: 0.76; --brand-wash-l: 0.31; --brand-wash-k: 0.35;
+}
+
+.caldo, .caldo *, .caldo *::before, .caldo *::after { box-sizing: border-box; }
+.caldo { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 880px; overflow: hidden;
+  background: var(--background); color: var(--foreground); font: 400 14px/20px var(--font-sans);
+  border: 1px solid var(--border); border-radius: var(--radius); -webkit-font-smoothing: antialiased; }
+:where(.caldo) a { color: inherit; text-decoration: none; cursor: pointer; }
+:where(.caldo) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.caldo :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+:where(.caldo) :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+:where(.caldo) :where(ul, ol) { list-style: none; }
+.caldo i { font-style: normal; }
+.g { width: 16px; height: 16px; flex: none; display: block; }
+.mut { color: var(--muted-foreground); }
+.ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); white-space: nowrap; font-weight: 400; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Sidebar ---------- */
+.side { border-right: 1px solid var(--border); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 12px; font-weight: 700; font-size: 15px; }
+.brand i { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.brand span { font-weight: 400; font-size: 13px; color: var(--muted-foreground); }
+.find { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; margin-bottom: 10px; border-radius: var(--radius-md);
+  background: var(--card); box-shadow: 0 0 0 1px var(--border); color: var(--muted-foreground); font-size: 13px; }
+.find kbd { margin-left: auto; font: 11px var(--font-mono); padding: 1px 5px; border-radius: 4px; background: var(--muted); }
+.side h3 { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); padding: 16px 8px 4px; }
+.nv { display: flex; align-items: center; gap: 9px; width: 100%; height: 30px; padding: 0 8px; border-radius: var(--radius-md); color: var(--muted-foreground); font-size: 13.5px; }
+.nv > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv:hover { background: var(--accent); }
+.nv[aria-current] { background: var(--brand-wash); color: var(--foreground); font-weight: 500; }
+.nv .n { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.nv .n.al { background: var(--alert); color: var(--alert-foreground); font-weight: 600; padding: 0 6px; border-radius: 9px; line-height: 18px; }
+.side-foot { margin-top: auto; padding-top: 12px; display: grid; gap: 2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; margin: 0 4px; }
+.who { display: flex; align-items: center; gap: 9px; padding: 8px 8px 2px; margin-top: 6px; border-top: 1px solid var(--border); font-size: 13px; }
+.who button { margin-left: auto; font-size: 12px; color: var(--muted-foreground); padding: 2px 6px; border-radius: 6px; }
+.who button:hover { background: var(--accent); }
+
+/* ---------- Marks ---------- */
+.av { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1;
+  box-shadow: 0 0 0 1px var(--avatar-ring); background: var(--tag-gray); color: var(--tag-gray-foreground); vertical-align: middle; }
+.av.me { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand); }
+.av.lg { width: 32px; height: 32px; font-size: 13px; }
+.pi { width: 20px; height: 20px; border-radius: 5px; flex: none; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; line-height: 1;
+  box-shadow: 0 0 0 1px var(--avatar-ring); background: var(--tag-gray); color: var(--tag-gray-foreground); vertical-align: middle; }
+.pi.lg { width: 32px; height: 32px; border-radius: 8px; font-size: 15px; }
+.c-b { background: var(--tag-blue); color: var(--tag-blue-foreground); } .c-p { background: var(--tag-purple); color: var(--tag-purple-foreground); }
+.c-g { background: var(--tag-green); color: var(--tag-green-foreground); } .c-k { background: var(--tag-pink); color: var(--tag-pink-foreground); }
+.c-o { background: var(--tag-orange); color: var(--tag-orange-foreground); } .c-y { background: var(--tag-yellow); color: var(--tag-yellow-foreground); }
+.stack { display: inline-flex; } .stack .av + .av { margin-left: -6px; box-shadow: 0 0 0 2px var(--background); } .stack .av.me { box-shadow: 0 0 0 2px var(--background); }
+.s-inbox { color: var(--tag-gray-foreground); } .s-todo { color: var(--tag-blue-foreground); } .s-doing { color: var(--tag-yellow-foreground); }
+.s-waiting { color: var(--tag-purple-foreground); } .s-done { color: var(--tag-green-foreground); } .s-request { color: var(--tag-pink-foreground); }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px 0 6px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip .g { width: 13px; height: 13px; }
+.chip.s-inbox { background: var(--tag-gray); } .chip.s-todo { background: var(--tag-blue); } .chip.s-doing { background: var(--tag-yellow); }
+.chip.s-waiting { background: var(--tag-purple); } .chip.s-done { background: var(--tag-green); }
+.over { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: var(--alert); color: var(--alert-foreground); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.stale { color: var(--alert-ink); font-weight: 600; white-space: nowrap; }
+.role { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--muted); color: var(--muted-foreground); }
+
+/* ---------- Main ---------- */
+.main { min-width: 0; container-type: inline-size; }
+.scr { padding: 26px 32px 64px; max-width: 1080px; margin: 0 auto; }
+.scr[hidden], [data-pane][hidden] { display: none; }
+.head { display: flex; align-items: flex-end; gap: 6px 12px; flex-wrap: wrap; }
+.head h1 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+.head .sub { color: var(--muted-foreground); padding-bottom: 3px; }
+.head .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.seg { display: inline-flex; padding: 2px; border-radius: var(--radius-md); background: var(--muted); }
+.seg button { padding: 4px 12px; border-radius: 6px; color: var(--muted-foreground); font-size: 13px; line-height: 20px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); font-weight: 500; box-shadow: 0 0 0 1px var(--border); }
+.step { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--muted-foreground); }
+.step button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; } .step button:hover { background: var(--accent); }
+.tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-top: 18px; }
+.tabs button { padding: 8px 0; margin-bottom: -1px; color: var(--muted-foreground); border-bottom: 2px solid transparent; font-size: 13.5px; }
+.tabs button[aria-pressed="true"] { color: var(--foreground); font-weight: 600; border-color: var(--foreground); }
+.tabs button b { font-weight: 400; color: var(--muted-foreground); margin-left: 4px; }
+
+.cols { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+@container (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr) 296px; } }
+.grp { margin-top: 24px; } .cols .grp:first-child { margin-top: 0; }
+.grp-h { display: flex; align-items: center; gap: 8px; padding: 0 2px 8px; font-size: 13px; font-weight: 600; }
+.grp-h b { font-weight: 400; color: var(--muted-foreground); }
+.grp-h .end { margin-left: auto; font-weight: 400; color: var(--muted-foreground); font-size: 12px; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.panel > h2 { padding: 10px 14px 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); }
+.panel > h2 b { color: var(--alert-ink); margin-left: 4px; }
+
+/* say it to the agent: the only "write" affordance in the app */
+.say { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 16px; padding: 8px 10px; border-radius: var(--radius); background: var(--muted); font-size: 13px; color: var(--muted-foreground); }
+.say .g { width: 14px; height: 14px; }
+.ph { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px 0 8px; border-radius: var(--radius-sm); background: var(--card); box-shadow: 0 0 0 1px var(--border); color: var(--foreground); font-size: 13px; }
+.ph .g { width: 13px; height: 13px; color: var(--muted-foreground); } .ph:hover { box-shadow: 0 0 0 1px var(--input); }
+.ph.ok .g { color: var(--ok); }
+
+/* card rows: same row as the feed */
+.card { padding: 11px 14px; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; }
+.card + .card, .attn li { border-top: 1px solid var(--border); }
+.card > .mk { height: 22px; display: grid; place-items: center; }
+.card > .t { font-size: 15px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.card > .t a:hover, .ttl:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card > .meta { height: 22px; display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card > .fact { grid-column: 2 / 4; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.fact .st { font-weight: 600; } .fact .tx { color: var(--foreground); }
+.lnk { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px 0 6px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--background); font-size: 13px; }
+.lnk .g { width: 14px; height: 14px; color: var(--muted-foreground); } .lnk small { font-size: 12px; color: var(--muted-foreground); }
+.attn li { padding: 9px 14px; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+.attn .what { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; min-width: 0; }
+.attn .ttl { font-weight: 600; } .attn .why { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 13px; }
+.attn .lead { color: var(--alert-ink); } .attn .lead.req { color: var(--tag-pink-foreground); }
+.log { display: grid; gap: 7px; }
+.log li { display: grid; grid-template-columns: 38px 20px minmax(0, 1fr); column-gap: 8px; font-size: 13px; color: var(--muted-foreground); }
+.log time { font-size: 12px; font-variant-numeric: tabular-nums; } .log b { font-weight: 500; color: var(--foreground); }
+.log .pay { color: var(--foreground); margin-top: 1px; }
+.day { font-size: 12px; font-weight: 600; margin: 14px 0 8px; } .day:first-child { margin-top: 0; } .day span { font-weight: 400; color: var(--muted-foreground); margin-left: 4px; }
+.pad { padding: 12px 14px; }
+
+/* tables */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted-foreground); padding: 8px 12px; white-space: nowrap; }
+.tbl td { padding: 9px 12px; border-top: 1px solid var(--border); vertical-align: middle; }
+.tbl td.t { font-weight: 600; } .tbl td.nw, .tbl th.nw { white-space: nowrap; }
+.tbl tbody tr:hover { background: var(--muted); }
+@container (max-width: 760px) { .hide-s { display: none; } .scr { padding: 22px 18px 56px; } }
+.stat { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; margin-top: 16px; font-size: 13px; color: var(--muted-foreground); }
+.stat span { display: inline-flex; align-items: center; gap: 6px; } .stat b { color: var(--foreground); font-size: 15px; font-variant-numeric: tabular-nums; }
+.filt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.inp { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--radius-md); background: var(--card); box-shadow: 0 0 0 1px var(--input); min-width: 200px; flex: 1 1 220px; color: var(--muted-foreground); }
+.inp b { font-weight: 400; color: var(--foreground); }
+.fb { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-md); border: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); background: var(--card); }
+.fb b { font-weight: 500; color: var(--foreground); } .fb.on { background: var(--brand-wash); border-color: var(--brand); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--radius-md); background: var(--foreground); color: var(--background); font-weight: 500; font-size: 13.5px; }
+.btn.sec { background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); }
+.sel { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 6px 0 8px; border-radius: 6px; box-shadow: 0 0 0 1px var(--border); background: var(--card); font-size: 13px; }
+.sel .g { width: 12px; height: 12px; color: var(--muted-foreground); }
+
+/* card page */
+.c-title { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; margin-top: 8px; }
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); }
+.wait { background: var(--wait-wash); border-radius: var(--radius); padding: 12px 14px; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 10px; }
+.wait.late { background: var(--alert-wash); } .wait dt, .kv dt { color: var(--muted-foreground); font-size: 13px; }
+.blk { margin-top: 22px; } .blk > h2 { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin-bottom: 6px; }
+.blk p { font-size: 15px; line-height: 23px; }
+.sub-l li { display: flex; gap: 9px; align-items: center; padding: 4px 0; } .sub-l li.dn { color: var(--muted-foreground); text-decoration: line-through; }
+.box { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--input); flex: none; display: grid; place-items: center; }
+.dn .box { background: var(--tag-green); box-shadow: none; color: var(--tag-green-foreground); } .box .g { width: 11px; height: 11px; }
+.kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 9px 10px; align-items: center; }
+.kv dd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.tbl td .av, .tbl td .pi { margin-right: 4px; }
+
+/* connect */
+.conn { display: flex; align-items: center; gap: 12px; padding: 12px 14px; flex-wrap: wrap; } .conn + .conn { border-top: 1px solid var(--border); }
+.conn .nm { font-weight: 600; } .conn .end { margin-left: auto; font-size: 13px; color: var(--muted-foreground); display: flex; gap: 14px; align-items: center; }
+.url { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--muted); font: 13px var(--font-mono); overflow-wrap: anywhere; }
+.url button { margin-left: auto; font: 500 12px var(--font-sans); padding: 3px 8px; border-radius: 6px; background: var(--card); box-shadow: 0 0 0 1px var(--border); white-space: nowrap; }
+.steps { counter-reset: s; display: grid; gap: 14px; padding: 16px 14px; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+.steps > li::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: var(--muted-foreground); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+.steps .url { margin-top: 8px; } .steps code, .mono { font: 13px var(--font-mono); background: var(--muted); padding: 1px 5px; border-radius: 4px; }
+.cl { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.note { font-size: 13px; color: var(--muted-foreground); margin-top: 10px; }
+
+/* narrow: sidebar becomes a rail */
+@media (max-width: 900px) {
+  .caldo { grid-template-columns: 54px minmax(0, 1fr); }
+  .side { padding: 14px 8px; align-items: center; }
+  .side h3 { width: 20px; height: 1px; padding: 0; margin: 10px 0 8px; background: var(--border); overflow: hidden; color: transparent; }
+  .nv, .find { justify-content: center; padding: 0; width: 36px; } .nv > span, .nv .n, .find span, .find kbd, .brand span, .who > span, .who button { display: none; }
+  .brand { padding: 4px 0 12px; font-size: 0; gap: 0; } .brand i { width: 10px; height: 10px; }
+  .nv.has-n { position: relative; } .nv.has-n::after { content: ""; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--alert); }
+  .who { padding: 8px 0 2px; justify-content: center; width: 36px; }
+}
+@media (prefers-reduced-motion: no-preference) { .nv, .ph, .fb, .tbl tr { transition: background-color .12s ease-out; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="g-inbox" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.3 2.1"/></symbol>
+  <symbol id="g-todo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="g-doing" viewBox="0 0 16 16"><path d="M4.6 2.9 13 8l-8.4 5.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="g-waiting" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4.8 1.8h6.4a3 3 0 0 1 3 3v6.4a3 3 0 0 1-3 3H4.8a3 3 0 0 1-3-3V4.8a3 3 0 0 1 3-3zM5.6 5.2v5.6h1.7V5.2zm3.1 0v5.6h1.7V5.2z"/></symbol>
+  <symbol id="g-done" viewBox="0 0 16 16"><path d="M2.6 8.6l3.6 3.6 7.2-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <g id="lu" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g>
+  <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></symbol>
+  <symbol id="i-act" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g></symbol>
+  <symbol id="i-req" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></g></symbol>
+  <symbol id="i-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="caldo" id="app">
+<aside class="side">
+  <div class="brand">caldo<i></i><span>SOLAR</span></div>
+  <button class="find" data-go="cards" title="Buscar cards"><svg class="g"><use href="#i-search"/></svg><span>Buscar cards</span><kbd>⌘K</kbd></button>
+  <button class="nv has-n" data-go="me" title="Meu dia"><svg class="g"><use href="#i-home"/></svg><span>Meu dia</span><b class="n al">3</b></button>
+  <button class="nv" data-go="feed" title="Atividade"><svg class="g"><use href="#i-act"/></svg><span>Atividade</span></button>
+  <button class="nv" data-go="cards" title="Cards"><svg class="g"><use href="#i-list"/></svg><span>Cards</span><b class="n">41</b></button>
+  <button class="nv" data-go="team" title="Time"><svg class="g"><use href="#i-users"/></svg><span>Time</span></button>
+  <h3>Projetos</h3>
+  <button class="nv" data-go="proj" title="BIRCH"><i class="pi c-y">B</i><span>BIRCH</span><b class="n">12</b></button>
+  <button class="nv" data-go="proj" data-keep title="Sage"><i class="pi c-g">S</i><span>Sage</span><b class="n">9</b></button>
+  <button class="nv" data-go="proj" data-keep title="Grove"><i class="pi c-k">G</i><span>Grove</span><b class="n">6</b></button>
+  <button class="nv" data-go="proj" data-keep title="Kite"><i class="pi c-b">K</i><span>Kite</span><b class="n">5</b></button>
+  <button class="nv" data-go="proj" data-keep title="SOLAR"><i class="pi c-p">S</i><span>SOLAR</span><b class="n">7</b></button>
+  <button class="nv" data-go="proj" data-keep title="swift.io"><i class="pi c-o">s</i><span>swift.io</span><b class="n">2</b></button>
+  <div class="side-foot">
+    <button class="nv" data-go="connect" title="Agentes"><i class="dot"></i><span>Claude Code conectado</span></button>
+    <button class="nv" data-go="admin" title="Administração"><svg class="g"><use href="#i-shield"/></svg><span>Administração</span></button>
+    <div class="who"><i class="av me c-b">R</i><span>ralf</span><button id="theme" title="Trocar tema">tema</button></div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ============================== MEU DIA ============================== -->
+<section class="scr" data-screen="me">
+  <div class="head">
+    <h1>Meu dia</h1><span class="sub">quinta, 12 de novembro</span>
+    <div class="end"><span class="mut" style="font-size:13px">Check-in às 09:12, sem check-out</span></div>
+  </div>
+  <div class="say"><svg class="g"><use href="#i-msg"/></svg>Diga ao seu agente
+    <button class="ph">/checkin<svg class="g"><use href="#i-copy"/></svg></button>
+    <button class="ph">/checkout<svg class="g"><use href="#i-copy"/></svg></button>
+    <button class="ph">o que está comigo no Caldo?<svg class="g"><use href="#i-copy"/></svg></button>
+  </div>
+  <div class="cols">
+    <div>
+      <section class="panel attn grp">
+        <h2>Pede atenção <b>3</b></h2>
+        <ul>
+          <li><div class="what"><svg class="g lead"><use href="#i-alert"/></svg><i class="pi c-b">K</i><span><a class="ttl" data-go="card">Renovar o certificado do firmware</a> <span class="ref">KITE-8</span></span></div>
+            <div class="why"><span class="over">venceu há 2 dias</span><span>resposta do time de segurança</span></div></li>
+          <li><div class="what"><svg class="g lead req"><use href="#i-req"/></svg><i class="pi c-g">S</i><span><a class="ttl" data-go="card">Revisar o texto do leilão de decks</a> <span class="ref">SAGE-31</span></span></div>
+            <div class="why"><i class="av c-p">X</i><span>xvito pediu para você ontem</span></div></li>
+          <li><div class="what"><svg class="g lead"><use href="#i-alert"/></svg><i class="pi c-y">B</i><span><a class="ttl" data-go="card">Medir o tempo de abertura no Pixel</a> <span class="ref">BIRCH-9</span></span></div>
+            <div class="why"><span class="stale">parado há 4 dias úteis</span></div></li>
+        </ul>
+      </section>
+
+      <section class="grp">
+        <div class="grp-h"><svg class="g s-doing"><use href="#g-doing"/></svg>Fazendo <b>2</b></div>
+        <ul class="panel">
+          <li class="card"><span class="mk"><i class="pi c-y">B</i></span><span class="t"><a data-go="card">Publicar o build de teste no TestFlight</a> <span class="ref">BIRCH-12</span></span><span class="meta">há 40 min</span>
+            <p class="fact">Pronto quando <span class="tx">o time instala pelo link e abre o chat sem erro</span></p></li>
+          <li class="card"><span class="mk"><i class="pi c-y">B</i></span><span class="t"><a data-go="card">Medir o tempo de abertura no Pixel</a> <span class="ref">BIRCH-9</span></span><span class="meta"><span class="stale">4 dias úteis</span></span>
+            <p class="fact">Pronto quando <span class="tx">houver número de abertura a frio em três aparelhos</span></p></li>
+        </ul>
+      </section>
+
+      <section class="grp">
+        <div class="grp-h"><svg class="g s-waiting"><use href="#g-waiting"/></svg>Aguardando <b>2</b></div>
+        <ul class="panel">
+          <li class="card"><span class="mk"><i class="pi c-b">K</i></span><span class="t"><a data-go="card">Renovar o certificado do firmware</a> <span class="ref">KITE-8</span></span><span class="meta"><span class="over">venceu há 2 dias</span></span>
+            <p class="fact">Espera <span class="tx">resposta do time de segurança</span>, olhar em 10 nov</p></li>
+          <li class="card"><span class="mk"><i class="pi c-p">S</i></span><span class="t"><a data-go="card">Fechar a proposta da Nimbus</a> <span class="ref">SOLAR-44</span></span><span class="meta">olhar em 16 nov</span>
+            <p class="fact">Espera <span class="tx">aprovação do orçamento pelo cliente</span></p></li>
+        </ul>
+      </section>
+
+      <section class="grp">
+        <div class="grp-h"><svg class="g s-todo"><use href="#g-todo"/></svg>A fazer <b>3</b></div>
+        <ul class="panel">
+          <li class="card"><span class="mk"><i class="pi c-g">S</i></span><span class="t"><a data-go="card">Revisar o texto do leilão de decks</a> <span class="ref">SAGE-31</span></span><span class="meta"><i class="av c-p">X</i> pediu ontem</span></li>
+          <li class="card"><span class="mk"><i class="pi c-p">S</i></span><span class="t"><a data-go="card">Escrever o roteiro da apresentação do Caldo</a> <span class="ref">SOLAR-47</span></span><span class="meta">prazo 18 nov</span></li>
+          <li class="card"><span class="mk"><i class="pi c-k">G</i></span><span class="t"><a data-go="card">Atualizar a página de propostas</a> <span class="ref">GROVE-15</span></span><span class="meta">há 6 dias</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <aside>
+      <section class="grp">
+        <div class="grp-h">Registrado hoje <b>5</b><span class="end">vai para o check-out</span></div>
+        <div class="panel pad"><ol class="log">
+          <li><time>11:48</time><i class="pi c-y">B</i><div><b>BIRCH-12</b> registro<div class="pay">Build 0.9.3 enviado para revisão da Apple.</div></div></li>
+          <li><time>10:30</time><i class="pi c-y">B</i><div><b>BIRCH-12</b> entrou em Fazendo</div></li>
+          <li><time>10:02</time><i class="pi c-p">S</i><div><b>SOLAR-46</b> feito, pequena<div class="pay">Ata da reunião publicada.</div></div></li>
+          <li><time>09:40</time><i class="pi c-p">S</i><div><b>SOLAR-44</b> entrou em Aguardando</div></li>
+          <li><time>09:15</time><i class="pi c-k">G</i><div><b>GROVE-14</b> feito, pequena</div></li>
+        </ol></div>
+      </section>
+      <section class="grp">
+        <div class="grp-h">Acompanhando <b>2</b></div>
+        <ul class="panel">
+          <li class="card"><span class="mk"><svg class="g s-doing"><use href="#g-doing"/></svg></span><span class="t" style="font-size:14px"><a data-go="card">Migrar o feed para o novo indexador</a></span><span class="meta"><i class="av c-g">S</i></span>
+            <p class="fact">skyler registrou há 1 h</p></li>
+          <li class="card"><span class="mk"><svg class="g s-waiting"><use href="#g-waiting"/></svg></span><span class="t" style="font-size:14px"><a data-go="card">Contrato do patrocínio de dezembro</a></span><span class="meta"><i class="av c-p">X</i></span>
+            <p class="fact">sem novidade desde segunda</p></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================== ATIVIDADE ============================== -->
+<section class="scr" data-screen="feed" hidden>
+  <div class="head">
+    <h1>Atividade</h1><span class="sub">quinta, 12 de novembro, 9 cards em 3 projetos</span>
+    <div class="end">
+      <span class="step"><button title="Dia anterior"><svg class="g"><use href="#i-l"/></svg></button>hoje<button title="Próximo dia"><svg class="g"><use href="#i-r"/></svg></button></span>
+      <span class="seg"><button aria-pressed="true">Dia</button><button aria-pressed="false">Semana</button></span>
+    </div>
+  </div>
+  <div class="filt">
+    <button class="fb">Projeto <b>todos</b><svg class="g" style="width:12px;height:12px"><use href="#i-d"/></svg></button>
+    <button class="fb">Pessoa <b>todas</b><svg class="g" style="width:12px;height:12px"><use href="#i-d"/></svg></button>
+    <button class="fb">Tipo <b>tudo</b><svg class="g" style="width:12px;height:12px"><use href="#i-d"/></svg></button>
+  </div>
+  <section class="grp">
+    <div class="grp-h" style="font-size:16px"><i class="pi lg c-y" style="width:28px;height:28px">B</i><a data-go="proj">BIRCH</a> <b style="font-size:13px">1 feito, 2 em andamento</b><span class="end"><span class="stack"><i class="av me c-b">R</i><i class="av c-g">S</i></span></span></div>
+    <ul class="panel">
+      <li class="card"><span class="mk"><svg class="g s-done"><use href="#g-done"/></svg></span><span class="t"><a data-go="card">Corrigir o travamento ao colar imagem</a> <span class="ref">BIRCH-11</span></span><span class="meta">12:10 <i class="av c-g">S</i></span>
+        <p class="fact"><span class="st s-done">Feito</span>, média. <a class="lnk"><svg class="g"><use href="#i-pr"/></svg>birch#88 <small>merged</small></a></p></li>
+      <li class="card"><span class="mk"><svg class="g s-doing"><use href="#g-doing"/></svg></span><span class="t"><a data-go="card">Publicar o build de teste no TestFlight</a> <span class="ref">BIRCH-12</span></span><span class="meta">11:48 <i class="av me c-b">R</i></span>
+        <p class="fact"><span class="tx">Build 0.9.3 enviado para revisão da Apple.</span></p></li>
+      <li class="card"><span class="mk"><svg class="g s-request"><use href="#i-req"/></svg></span><span class="t"><a data-go="card">Gravar o vídeo de demonstração</a> <span class="ref">BIRCH-13</span></span><span class="meta">10:05 <i class="av c-g">S</i></span>
+        <p class="fact"><span class="st s-request">Pedido</span> de skyler para mari</p></li>
+    </ul>
+  </section>
+  <section class="grp">
+    <div class="grp-h" style="font-size:16px"><i class="pi lg c-p" style="width:28px;height:28px">S</i><a data-go="proj">SOLAR</a> <b style="font-size:13px">1 feito, 1 aguardando</b><span class="end"><span class="stack"><i class="av me c-b">R</i><i class="av c-p">X</i></span></span></div>
+    <ul class="panel">
+      <li class="card"><span class="mk"><svg class="g s-done"><use href="#g-done"/></svg></span><span class="t"><a data-go="card">Publicar a ata da reunião de segunda</a> <span class="ref">SOLAR-46</span></span><span class="meta">10:02 <i class="av me c-b">R</i></span>
+        <p class="fact"><span class="st s-done">Feito</span>, pequena. Ata publicada.</p></li>
+      <li class="card"><span class="mk"><svg class="g s-waiting"><use href="#g-waiting"/></svg></span><span class="t"><a data-go="card">Fechar a proposta da Nimbus</a> <span class="ref">SOLAR-44</span></span><span class="meta">09:40 <i class="av me c-b">R</i></span>
+        <p class="fact"><span class="st s-waiting">Aguardando</span> aprovação do orçamento pelo cliente, olhar em 16 nov</p></li>
+    </ul>
+  </section>
+</section>
+
+<!-- ============================== PROJETO ============================== -->
+<section class="scr" data-screen="proj" hidden>
+  <div class="head">
+    <h1><i class="pi lg c-y">B</i>BIRCH</h1><span class="sub">12 abertos, 5 feitos nesta semana</span>
+    <div class="end"><span class="stack"><i class="av me c-b">R</i><i class="av c-g">S</i><i class="av c-k">M</i><i class="av c-o">D</i></span><span class="mut" style="font-size:13px">líder: skyler</span></div>
+  </div>
+  <div class="tabs" data-tabs="proj">
+    <button aria-pressed="true" data-tab="open">Abertos <b>12</b></button><button aria-pressed="false" data-tab="done">Feitos <b>38</b></button>
+    <button aria-pressed="false" data-tab="act">Atividade</button><button aria-pressed="false" data-tab="ppl">Pessoas <b>4</b></button>
+  </div>
+  <div data-pane="open">
+    <div class="stat">
+      <span><svg class="g s-doing"><use href="#g-doing"/></svg><b>3</b> fazendo</span>
+      <span><svg class="g s-waiting"><use href="#g-waiting"/></svg><b>3</b> aguardando</span>
+      <span><svg class="g s-todo"><use href="#g-todo"/></svg><b>4</b> a fazer</span>
+      <span><svg class="g s-inbox"><use href="#g-inbox"/></svg><b>2</b> na entrada</span>
+      <span style="margin-left:auto"><span class="stale">1 espera vencida, 1 parado</span></span>
+    </div>
+    <section class="grp">
+      <div class="grp-h"><svg class="g s-doing"><use href="#g-doing"/></svg>Fazendo <b>3</b></div>
+      <ul class="panel">
+        <li class="card"><span class="mk"><i class="av me c-b">R</i></span><span class="t"><a data-go="card">Publicar o build de teste no TestFlight</a> <span class="ref">BIRCH-12</span></span><span class="meta">há 40 min</span>
+          <p class="fact">Pronto quando <span class="tx">o time instala pelo link e abre o chat sem erro</span></p></li>
+        <li class="card"><span class="mk"><i class="av c-g">S</i></span><span class="t"><a data-go="card">Migrar o histórico para o banco local</a> <span class="ref">BIRCH-7</span></span><span class="meta">prazo 14 nov, ontem</span>
+          <p class="fact">Pronto quando <span class="tx">conversas antigas abrem sem rede</span></p></li>
+        <li class="card"><span class="mk"><i class="av me c-b">R</i></span><span class="t"><a data-go="card">Medir o tempo de abertura no Pixel</a> <span class="ref">BIRCH-9</span></span><span class="meta"><span class="stale">parado há 4 dias úteis</span></span>
+          <p class="fact">Pronto quando <span class="tx">houver número de abertura a frio em três aparelhos</span></p></li>
+      </ul>
+    </section>
+    <section class="grp">
+      <div class="grp-h"><svg class="g s-waiting"><use href="#g-waiting"/></svg>Aguardando <b>3</b></div>
+      <ul class="panel">
+        <li class="card"><span class="mk"><i class="av c-k">M</i></span><span class="t"><a data-go="card">Aprovar os ícones da loja</a> <span class="ref">BIRCH-5</span></span><span class="meta"><span class="over">venceu ontem</span></span>
+          <p class="fact">Espera <span class="tx">retorno do cliente sobre as três opções</span></p></li>
+        <li class="card"><span class="mk"><i class="av c-g">S</i></span><span class="t"><a data-go="card">Liberar a conta de desenvolvedor Android</a> <span class="ref">BIRCH-10</span></span><span class="meta">olhar em 17 nov</span>
+          <p class="fact">Espera <span class="tx">verificação do Google</span></p></li>
+      </ul>
+    </section>
+    <section class="grp">
+      <div class="grp-h"><svg class="g s-todo"><use href="#g-todo"/></svg>A fazer <b>4</b></div>
+      <ul class="panel">
+        <li class="card"><span class="mk"><i class="av c-k">M</i></span><span class="t"><a data-go="card">Gravar o vídeo de demonstração</a> <span class="ref">BIRCH-13</span></span><span class="meta"><i class="av c-g">S</i> pediu hoje</span></li>
+        <li class="card"><span class="mk"><i class="av c-o">D</i></span><span class="t"><a data-go="card">Escrever a descrição da loja</a> <span class="ref">BIRCH-14</span></span><span class="meta">prazo 20 nov</span></li>
+      </ul>
+    </section>
+  </div>
+  <div data-pane="done" hidden><p class="note" style="margin-top:20px">Feitos por semana, cada um com evidência e tamanho. Mesma linha de card.</p></div>
+  <div data-pane="act" hidden><p class="note" style="margin-top:20px">A tela Atividade filtrada neste projeto.</p></div>
+  <div data-pane="ppl" hidden><p class="note" style="margin-top:20px">Quem está no projeto, o papel de cada um e o que tem aberto. Líder e admin mudam papéis em Administração.</p></div>
+</section>
+
+<!-- ============================== CARDS ============================== -->
+<section class="scr" data-screen="cards" hidden>
+  <div class="head"><h1>Cards</h1><span class="sub">5 de 41 abertos</span>
+    <div class="end"><button class="btn sec"><svg class="g" style="width:14px;height:14px"><use href="#i-copy"/></svg>Copiar link da consulta</button></div></div>
+  <div class="filt">
+    <span class="inp"><svg class="g"><use href="#i-search"/></svg><b>build</b></span>
+    <button class="fb on">Status <b>abertos</b></button><button class="fb">Projeto <b>todos</b></button>
+    <button class="fb">Dono <b>qualquer</b></button><button class="fb">Pedido por</button><button class="fb">Prazo</button><button class="fb">Só parados ou vencidos</button>
+  </div>
+  <div class="panel" style="margin-top:16px;overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>Card</th><th class="hide-s">Projeto</th><th>Dono</th><th>Status</th><th class="nw">Último registro</th><th class="hide-s">Prazo</th></tr></thead>
+      <tbody>
+        <tr><td class="t"><a data-go="card">Publicar o build de teste no TestFlight</a> <span class="ref">BIRCH-12</span></td><td class="hide-s nw"><i class="pi c-y">B</i> BIRCH</td><td class="nw"><i class="av me c-b">R</i> <span class="hide-s">você</span></td><td><span class="chip s-doing"><svg class="g"><use href="#g-doing"/></svg>Fazendo</span></td><td class="nw mut num">há 40 min</td><td class="hide-s mut"></td></tr>
+        <tr><td class="t"><a data-go="card">Automatizar o build do Android</a> <span class="ref">BIRCH-6</span></td><td class="hide-s nw"><i class="pi c-y">B</i> BIRCH</td><td class="nw"><i class="av c-g">S</i> <span class="hide-s">skyler</span></td><td><span class="chip s-todo"><svg class="g"><use href="#g-todo"/></svg>A fazer</span></td><td class="nw mut num">há 3 dias</td><td class="hide-s mut nw">20 nov</td></tr>
+        <tr><td class="t"><a data-go="card">Corrigir o build quebrado no CI</a> <span class="ref">SAGE-29</span></td><td class="hide-s nw"><i class="pi c-g">S</i> Sage</td><td class="nw"><i class="av c-g">S</i> <span class="hide-s">skyler</span></td><td><span class="chip s-doing"><svg class="g"><use href="#g-doing"/></svg>Fazendo</span></td><td class="nw num"><span class="stale">parado há 5 dias</span></td><td class="hide-s mut"></td></tr>
+        <tr><td class="t"><a data-go="card">Assinar o build do firmware 7.11</a> <span class="ref">KITE-9</span></td><td class="hide-s nw"><i class="pi c-b">K</i> Kite</td><td class="nw"><i class="av c-o">D</i> <span class="hide-s">duda</span></td><td><span class="chip s-waiting"><svg class="g"><use href="#g-waiting"/></svg>Aguardando</span></td><td class="nw num"><span class="over">venceu há 2 dias</span></td><td class="hide-s mut nw">13 nov</td></tr>
+        <tr><td class="t"><a data-go="card">Documentar o build local do portal</a> <span class="ref">SOLAR-39</span></td><td class="hide-s nw"><i class="pi c-p">S</i> SOLAR</td><td class="nw mut">sem dono</td><td><span class="chip s-inbox"><svg class="g"><use href="#g-inbox"/></svg>Entrada</span></td><td class="nw mut num">há 9 dias</td><td class="hide-s mut"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">A consulta inteira fica na URL. O agente responde a mesma pergunta com <span class="mono">search_cards</span>.</p>
+</section>
+
+<!-- ============================== CARD ============================== -->
+<section class="scr" data-screen="card" hidden>
+  <nav class="crumb"><a data-go="proj"><i class="pi c-y">B</i> BIRCH</a><span>/</span><span class="ref">BIRCH-12</span><span class="chip s-doing" style="margin-left:4px"><svg class="g"><use href="#g-doing"/></svg>Fazendo</span></nav>
+  <h1 class="c-title">Publicar o build de teste no TestFlight</h1>
+  <div class="say"><svg class="g"><use href="#i-msg"/></svg>Diga ao seu agente
+    <button class="ph">registra no BIRCH-12: …<svg class="g"><use href="#i-copy"/></svg></button>
+    <button class="ph">fecha o BIRCH-12<svg class="g"><use href="#i-copy"/></svg></button>
+    <button class="ph">põe o BIRCH-12 em aguardando<svg class="g"><use href="#i-copy"/></svg></button>
+  </div>
+  <div class="cols">
+    <div>
+      <section class="blk" style="margin-top:0"><h2>Pronto quando</h2><p>O time instala pelo link e abre o chat sem erro.</p></section>
+      <section class="blk"><h2>Definição</h2><p style="font-size:14px;line-height:21px">Primeiro build externo. Inclui o chat, o histórico local e o login por carteira. Fica de fora a tela de configurações, que ainda está em desenho.</p></section>
+      <section class="blk"><h2>Subtarefas <span style="font-weight:400">2 de 4</span></h2>
+        <ul class="sub-l">
+          <li class="dn"><span class="box"><svg class="g"><use href="#i-check"/></svg></span>Gerar o build de release</li>
+          <li class="dn"><span class="box"><svg class="g"><use href="#i-check"/></svg></span>Enviar para revisão da Apple</li>
+          <li><span class="box"></span>Convidar o time como testadores</li>
+          <li><span class="box"></span>Confirmar instalação em dois aparelhos</li>
+        </ul></section>
+      <section class="blk"><h2>Registros</h2>
+        <div class="panel pad">
+          <h3 class="day">Hoje <span>quinta, 12 de novembro</span></h3>
+          <ol class="log">
+            <li><time>11:48</time><i class="av me c-b">R</i><div><b>você</b> registrou <span class="mut">via claude-code</span><div class="pay">Build 0.9.3 enviado para revisão da Apple.</div><a class="lnk" style="margin-top:5px"><svg class="g"><use href="#i-pr"/></svg>birch#91 <small>open</small></a></div></li>
+            <li><time>10:30</time><i class="av me c-b">R</i><div><b>você</b> moveu para Fazendo <span class="mut">via claude-code</span></div></li>
+          </ol>
+          <h3 class="day">Terça <span>10 de novembro</span></h3>
+          <ol class="log">
+            <li><time>16:20</time><i class="av c-g">S</i><div><b>skyler</b> registrou <span class="mut">via chatgpt</span><div class="pay">Certificado de distribuição renovado, vale até novembro de 2027.</div></div></li>
+            <li><time>09:05</time><i class="av c-g">S</i><div><b>skyler</b> criou e pediu para <b>você</b> <span class="mut">via chatgpt</span></div></li>
+          </ol>
+        </div></section>
+    </div>
+    <aside>
+      <div class="panel pad"><dl class="kv">
+        <dt>Dono</dt><dd><i class="av me c-b">R</i> você</dd>
+        <dt>Pedido por</dt><dd><i class="av c-g">S</i> skyler</dd>
+        <dt>Projeto</dt><dd><i class="pi c-y">B</i> BIRCH</dd>
+        <dt>Prazo</dt><dd>14 nov, em 2 dias</dd>
+        <dt>Começou</dt><dd>hoje, 10:30</dd>
+        <dt>Criado</dt><dd>10 nov <span class="mut">via chatgpt</span></dd>
+        <dt>Acompanham</dt><dd><span class="stack"><i class="av c-g">S</i><i class="av c-p">X</i><i class="av c-k">M</i></span></dd>
+      </dl></div>
+      <section class="grp"><div class="grp-h">Links <b>2</b></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><a class="lnk"><svg class="g"><use href="#i-pr"/></svg>birch#91 <small>open</small></a><a class="lnk"><svg class="g"><use href="#i-pr"/></svg>birch#88 <small>merged</small></a></div></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================== TIME ============================== -->
+<section class="scr" data-screen="team" hidden>
+  <div class="head"><h1>Time</h1><span class="sub">5 pessoas, o que cada uma tem em andamento</span></div>
+  <div class="panel" style="margin-top:20px;overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>Pessoa</th><th>Fazendo agora</th><th class="hide-s">Aguardando</th><th class="hide-s">Projetos</th></tr></thead>
+      <tbody>
+        <tr><td class="nw"><i class="av me c-b">R</i> <b>ralf</b></td><td><a data-go="card">Publicar o build de teste no TestFlight</a><br><a data-go="card" class="mut">Medir o tempo de abertura no Pixel</a></td><td class="hide-s mut num">2</td><td class="hide-s nw"><i class="pi c-y">B</i> <i class="pi c-p">S</i> <i class="pi c-b">K</i> <i class="pi c-k">G</i></td></tr>
+        <tr><td class="nw"><i class="av c-p">X</i> <b>xvito</b></td><td><a data-go="card">Negociar o patrocínio de dezembro</a></td><td class="hide-s mut num">3</td><td class="hide-s nw"><i class="pi c-p">S</i> <i class="pi c-g">S</i> <i class="pi c-k">G</i></td></tr>
+        <tr><td class="nw"><i class="av c-g">S</i> <b>skyler</b></td><td><a data-go="card">Migrar o histórico para o banco local</a><br><a data-go="card" class="mut">Corrigir o build quebrado no CI</a></td><td class="hide-s mut num">1</td><td class="hide-s nw"><i class="pi c-y">B</i> <i class="pi c-g">S</i></td></tr>
+        <tr><td class="nw"><i class="av c-k">M</i> <b>mari</b></td><td class="mut">nada em andamento</td><td class="hide-s mut num">1</td><td class="hide-s nw"><i class="pi c-y">B</i> <i class="pi c-k">G</i></td></tr>
+        <tr><td class="nw"><i class="av c-o">D</i> <b>duda</b></td><td><a data-go="card">Escrever o guia de recuperação</a></td><td class="hide-s mut num">1</td><td class="hide-s nw"><i class="pi c-b">K</i> <i class="pi c-y">B</i></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Cada pessoa abre na sua própria página, igual ao Meu dia. Sem contagem de feitos nem ranking: números por pessoa ficam na ata semanal (P9).</p>
+</section>
+
+<!-- ============================== AGENTES ============================== -->
+<section class="scr" data-screen="connect" hidden>
+  <div class="head"><h1>Agentes</h1><span class="sub">como você escreve no Caldo</span></div>
+  <section class="grp">
+    <div class="grp-h">Conectados <b>2</b></div>
+    <div class="panel">
+      <div class="conn"><i class="dot"></i><div><div class="nm">Claude Code</div><div class="mut" style="font-size:13px">MacBook Pro, desde 3 nov</div></div><div class="end"><span>último registro há 40 min</span><a style="text-decoration:underline;text-underline-offset:3px">Desconectar</a></div></div>
+      <div class="conn"><i class="dot"></i><div><div class="nm">ChatGPT</div><div class="mut" style="font-size:13px">navegador, desde 10 nov</div></div><div class="end"><span>último registro ontem</span><a style="text-decoration:underline;text-underline-offset:3px">Desconectar</a></div></div>
+    </div>
+  </section>
+  <section class="grp">
+    <div class="grp-h">Conectar outro agente</div>
+    <div class="panel">
+      <div class="cl" data-tabs="cl">
+        <button class="fb on" aria-pressed="true" data-tab="gpt">ChatGPT</button><button class="fb" aria-pressed="false" data-tab="claude">Claude</button>
+        <button class="fb" aria-pressed="false" data-tab="cc">Claude Code</button><button class="fb" aria-pressed="false" data-tab="cursor">Cursor</button>
+        <button class="fb" aria-pressed="false" data-tab="codex">Codex</button><button class="fb" aria-pressed="false" data-tab="other">Outro</button>
+      </div>
+      <ol class="steps" data-pane="gpt">
+        <li><div>Em Configurações, Apps e conectores, Avançado, ligue o <b>Modo desenvolvedor</b>.</div></li>
+        <li><div>Crie um conector, cole o endereço e escolha autenticação <b>OAuth</b>.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>O ChatGPT abre o Caldo: entre com GitHub e autorize.</div></li>
+        <li><div>Num chat novo, ative o conector Caldo e diga <code>check-in</code>.</div></li>
+      </ol>
+      <ol class="steps" data-pane="claude" hidden>
+        <li><div>Em Configurações, Conectores, escolha <b>Adicionar conector personalizado</b>.</div></li>
+        <li><div>Cole o endereço.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Clique em Conectar, entre com GitHub e autorize. Vale para web, desktop e celular.</div></li>
+        <li><div>Diga <code>check-in</code>.</div></li>
+      </ol>
+      <ol class="steps" data-pane="cc" hidden>
+        <li><div>No terminal:<div class="url">claude mcp add --transport http caldo https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Abra o Claude Code, rode <code>/mcp</code>, escolha caldo e entre com GitHub.</div></li>
+        <li><div>Rode <code>/checkin</code>.</div></li>
+      </ol>
+      <ol class="steps" data-pane="cursor" hidden>
+        <li><div>Em Settings, MCP, adicione um servidor com o endereço.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Clique em Login, entre com GitHub e autorize.</div></li>
+        <li><div>Diga <code>check-in</code>.</div></li>
+      </ol>
+      <ol class="steps" data-pane="codex" hidden>
+        <li><div>No terminal:<div class="url">codex mcp add caldo --url https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Rode <code>codex mcp login caldo</code> e entre com GitHub.</div></li>
+        <li><div>Diga <code>check-in</code>.</div></li>
+      </ol>
+      <ol class="steps" data-pane="other" hidden>
+        <li><div>Qualquer cliente MCP com servidor remoto por HTTP serve. Use o endereço.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Se o cliente pedir login, entre com GitHub. Se só aceitar um cabeçalho, crie um token abaixo.</div></li>
+      </ol>
+    </div>
+    <p class="note">As regras de uso (buscar antes de criar, mostrar antes de escrever, pedir o sim) chegam junto com a conexão. Não há nada para instalar.</p>
+  </section>
+  <section class="grp">
+    <div class="grp-h">Tokens <b>1</b><span class="end">para scripts e agentes sem login</span></div>
+    <div class="panel"><div class="conn"><div><div class="nm">openclaw-briefing</div><div class="mut" style="font-size:13px"><span class="mono">caldo_pat_7f3a…</span> criado em 2 nov</div></div><div class="end"><span>usado hoje, 07:00</span><a style="text-decoration:underline;text-underline-offset:3px">Revogar</a></div></div></div>
+  </section>
+</section>
+
+<!-- ============================== ADMIN ============================== -->
+<section class="scr" data-screen="admin" hidden>
+  <div class="head"><h1>Administração</h1><span class="sub">SOLAR</span></div>
+  <div class="tabs" data-tabs="adm">
+    <button aria-pressed="true" data-tab="mem">Pessoas <b>5</b></button><button aria-pressed="false" data-tab="prj">Projetos <b>9</b></button><button aria-pressed="false" data-tab="org">Organização</button>
+  </div>
+  <div data-pane="mem">
+    <div class="filt"><span class="inp" style="flex:0 1 260px">@ usuário do GitHub</span><button class="fb">Projetos <b>BIRCH, SOLAR</b></button><button class="btn">Adicionar pessoa</button></div>
+    <div class="panel" style="margin-top:16px;overflow:hidden">
+      <table class="tbl">
+        <thead><tr><th>Pessoa</th><th>Papel</th><th class="hide-s">Projetos</th><th>Agente</th></tr></thead>
+        <tbody>
+          <tr><td class="nw"><i class="av me c-b">R</i> <b>ralf</b> <span class="mut hide-s">@ralfdev</span></td><td><span class="sel">Admin<svg class="g"><use href="#i-d"/></svg></span></td><td class="hide-s mut">todos</td><td class="nw"><i class="dot" style="display:inline-block"></i>Claude Code, ChatGPT</td></tr>
+          <tr><td class="nw"><i class="av c-p">X</i> <b>xvito</b> <span class="mut hide-s">@xvito</span></td><td><span class="sel">Admin<svg class="g"><use href="#i-d"/></svg></span></td><td class="hide-s mut">todos</td><td class="nw"><i class="dot" style="display:inline-block"></i>Claude</td></tr>
+          <tr><td class="nw"><i class="av c-g">S</i> <b>skyler</b> <span class="mut hide-s">@skyler</span></td><td><span class="sel">Membro<svg class="g"><use href="#i-d"/></svg></span></td><td class="hide-s nw"><i class="pi c-y">B</i> <span class="role">líder</span> <i class="pi c-g">S</i> <span class="role">líder</span></td><td class="nw"><i class="dot" style="display:inline-block"></i>ChatGPT</td></tr>
+          <tr><td class="nw"><i class="av c-k">M</i> <b>mari</b> <span class="mut hide-s">@mari</span></td><td><span class="sel">Membro<svg class="g"><use href="#i-d"/></svg></span></td><td class="hide-s nw"><i class="pi c-y">B</i> <i class="pi c-k">G</i></td><td class="nw"><span class="stale">entrou, sem agente</span></td></tr>
+          <tr><td class="nw"><i class="av c-o">D</i> <b>duda</b> <span class="mut hide-s">@duda</span></td><td><span class="sel">Membro<svg class="g"><use href="#i-d"/></svg></span></td><td class="hide-s nw"><i class="pi c-b">K</i> <i class="pi c-y">B</i> <span class="role">leitor</span></td><td class="nw mut">ainda não entrou</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Adicionar pelo usuário do GitHub cria o acesso antes do primeiro login. A coluna Agente só aparece para admins.</p>
+  </div>
+  <div data-pane="prj" hidden>
+    <div class="filt"><span class="inp" style="flex:0 1 260px">Nome do projeto</span><button class="btn">Criar projeto</button></div>
+    <div class="cols" style="margin-top:16px">
+      <div class="panel" style="overflow:hidden"><table class="tbl">
+        <thead><tr><th>Projeto</th><th>Líder</th><th class="num">Pessoas</th><th class="num hide-s">Abertos</th></tr></thead>
+        <tbody>
+          <tr style="background:var(--brand-wash)"><td class="nw"><i class="pi c-y">B</i> <b>BIRCH</b> <span class="ref hide-s">BIRCH</span></td><td><i class="av c-g">S</i></td><td class="num mut">4</td><td class="num mut hide-s">12</td></tr>
+          <tr><td class="nw"><i class="pi c-g">S</i> <b>Sage</b> <span class="ref hide-s">SAGE</span></td><td><i class="av c-g">S</i></td><td class="num mut">3</td><td class="num mut hide-s">9</td></tr>
+          <tr><td class="nw"><i class="pi c-k">G</i> <b>Grove</b> <span class="ref hide-s">GROVE</span></td><td><span class="stale">sem líder</span></td><td class="num mut">3</td><td class="num mut hide-s">6</td></tr>
+          <tr><td class="nw"><i class="pi c-b">K</i> <b>Kite</b> <span class="ref hide-s">KITE</span></td><td><i class="av c-o">D</i></td><td class="num mut">2</td><td class="num mut hide-s">5</td></tr>
+          <tr><td class="nw"><i class="pi c-p">S</i> <b>SOLAR</b> <span class="ref hide-s">SOLAR</span></td><td><span class="stack"><i class="av me c-b">R</i><i class="av c-p">X</i></span></td><td class="num mut">5</td><td class="num mut hide-s">7</td></tr>
+        </tbody></table></div>
+      <aside>
+        <div class="grp-h"><i class="pi c-y">B</i>BIRCH <b>pessoas</b></div>
+        <div class="panel">
+          <div class="conn"><i class="av c-g">S</i><span>skyler</span><div class="end"><span class="sel">Líder<svg class="g"><use href="#i-d"/></svg></span></div></div>
+          <div class="conn"><i class="av me c-b">R</i><span>ralf</span><div class="end"><span class="sel">Membro<svg class="g"><use href="#i-d"/></svg></span></div></div>
+          <div class="conn"><i class="av c-k">M</i><span>mari</span><div class="end"><span class="sel">Membro<svg class="g"><use href="#i-d"/></svg></span></div></div>
+          <div class="conn"><i class="av c-o">D</i><span>duda</span><div class="end"><span class="sel">Leitor<svg class="g"><use href="#i-d"/></svg></span></div></div>
+        </div>
+        <p class="note">Ícone, arquivar e renomear ficam aqui também.</p>
+      </aside>
+    </div>
+  </div>
+  <div data-pane="org" hidden>
+    <div class="panel pad" style="margin-top:20px;max-width:520px"><dl class="kv" style="grid-template-columns:170px minmax(0,1fr)">
+      <dt>Nome</dt><dd><span class="sel">SOLAR</span></dd>
+      <dt>Fuso horário</dt><dd><span class="sel">America/Sao_Paulo<svg class="g"><use href="#i-d"/></svg></span></dd>
+      <dt>Parado depois de</dt><dd><span class="sel">3 dias úteis<svg class="g"><use href="#i-d"/></svg></span></dd>
+      <dt>Cor</dt><dd><span class="sel"><i style="width:10px;height:10px;border-radius:50%;background:var(--brand)"></i>Índigo<svg class="g"><use href="#i-d"/></svg></span></dd>
+    </dl></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById("app");
+  var START = "me";
+  app.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  if (window.top === window.self) { document.body.style.margin = "0"; app.style.borderRadius = "0"; app.style.border = "0"; app.style.minHeight = innerHeight + "px"; }
+  document.getElementById("theme").onclick = function () { app.dataset.theme = app.dataset.theme === "dark" ? "light" : "dark"; };
+
+  function go(name, from) {
+    app.querySelectorAll("[data-screen]").forEach(function (s) { s.hidden = s.dataset.screen !== name; });
+    app.querySelectorAll(".side .nv").forEach(function (b) { b.removeAttribute("aria-current"); });
+    var hit = from && from.classList.contains("nv") ? from : app.querySelector('.side .nv[data-go="' + name + '"]');
+    if (hit) hit.setAttribute("aria-current", "page");
+    app.querySelector(".main").scrollTop = 0;
+  }
+  app.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]");
+    if (g) { go(g.dataset.go, g); return; }
+    var t = e.target.closest("[data-tab]");
+    if (t) {
+      var bar = t.closest("[data-tabs]"), scope = bar.parentElement;
+      bar.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === t)); b.classList.toggle("on", b === t && b.classList.contains("fb")); });
+      bar.querySelectorAll("[data-tab]").forEach(function (b) { var p = scope.querySelector('[data-pane="' + b.dataset.tab + '"]'); if (p) p.hidden = b !== t; });
+      return;
+    }
+    var p = e.target.closest(".ph, .url button");
+    if (p) { var u = p.querySelector("use"); p.classList.add("ok"); if (u) u.setAttribute("href", "#i-check"); else p.textContent = "Copiado"; }
+  });
+  go(START);
+})();
+</script>
+</body>
+</html>

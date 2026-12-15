@@ -1,0 +1,62 @@
+name: CI
+
+# Fast checks on every push and PR, then (opt-in) the production deploy from main:
+# set the repository variables VERCEL_ORG_ID and VERCEL_PROJECT_ID and the secrets
+# VERCEL_TOKEN and DATABASE_URL to turn it on.
+# The test suite is not here: it runs once a day in tests.yml (only when main changed).
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # A newer push to the same ref supersedes this run; its deploy (if any) is skipped with it.
+    # The deploy job itself is never cancelled mid-migration (its own group does not cancel).
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm db:check
+
+  # Production deploy through the Vercel CLI, so migrations run before the new code goes live.
+  # If you deploy this way, turn off Vercel's own git deploys (vercel.json: git.deploymentEnabled false).
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VERCEL_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    concurrency: production
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Migrations run before the new code goes live, so they must stay compatible with the
+      # version still serving traffic (additive changes). A failed migration stops the deploy.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: npm install --global vercel@65.9.0
+      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: vercel build --prod --token="$VERCEL_TOKEN"
+      - run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

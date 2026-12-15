@@ -1,0 +1,54 @@
+/*
+ * Administração only (app-v3.html admin screen). Real form controls around the shared classes in
+ * caldo.css; semantic tokens only.
+ */
+
+.adm-form { display: contents; }
+.filt.adm-form, .conn.adm-form { display: flex; }
+.kv + .adm-acts, .adm-form + .adm-form.adm-acts { margin-top: 14px; }
+.adm-acts { display: flex; align-items: center; gap: 12px; }
+
+.adm-err { font-size: 13px; color: var(--destructive); white-space: normal; }
+.tbl .adm-err, .conn .adm-err { display: block; margin-top: 4px; max-width: 260px; }
+
+/* Text-like action (Remover, Tirar, Arquivar): underlined, muted, like .conn .end links. */
+.adm-x { font-size: 13px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.adm-x:hover { color: var(--foreground); }
+.adm-x:disabled { opacity: 0.5; }
+
+.adm-slug { flex: 0 1 140px; min-width: 110px; }
+.adm-slug input { text-transform: uppercase; font-family: var(--font-mono); font-size: 12.5px; }
+
+.adm-prj { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+.adm-prj .pi { margin-right: 0; }
+
+.adm-cols { margin-top: 16px; }
+.adm-cols > .panel.tbl-p { margin-top: 0; align-self: start; }
+.adm-cols .conn .sel select { max-width: 160px; }
+.adm-set { margin-top: 12px; }
+.adm-set .inp { min-width: 0; flex: 1 1 auto; }
+.panel.narrow .kv .inp { min-width: 0; flex: 1 1 auto; }
+
+/* "Projetos" picker on the add-person form: the mock's .fb opening a checkbox list. */
+.adm-pick { position: relative; }
+.adm-pick > summary { list-style: none; cursor: pointer; }
+.adm-pick > summary::-webkit-details-marker { display: none; }
+.adm-pop {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 220px; max-height: 280px; overflow-y: auto;
+  display: grid; gap: 2px; padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--border);
+  background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-pop);
+}
+.adm-pop label { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; }
+.adm-pop label:hover { background: var(--muted); }
+.adm-pop input { accent-color: var(--brand); }
+
+/* Frentes of the selected project: inline rename, like the role pickers. */
+.adm-ws-h { margin-top: 20px; }
+.adm-ws-name .inp { min-width: 0; flex: 1 1 auto; }
+
+/* Tokens of an agent member (Pessoas, ?agent=): the Agentes screen's token rows and create form. */
+#agent-tokens .panel + .panel { margin-top: 8px; }
+#agent-tokens .token-new .filt { margin-top: 0; }
+#agent-tokens .token-secret { display: grid; gap: 8px; margin-top: 12px; }
+#agent-tokens .token-secret .note { margin-top: 0; }
+#agent-tokens .token-secret .url span { white-space: pre-wrap; }

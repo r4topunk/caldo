@@ -1,0 +1,246 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Theme follows the system: tokens switch on prefers-color-scheme, no JS. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Caldo additions (DESIGN.md) */
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-wash: var(--brand-wash);
+  --color-destructive-wash: var(--destructive-wash);
+  --color-avatar-ring: var(--avatar-ring);
+  --shadow-pop: var(--shadow-pop);
+  /* DESIGN.md radius scale: 4 (tags, checkbox), 6 (controls, rows, chips), 8 (popover), 999 */
+  --radius-sm: 4px;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
+}
+
+/*
+ * Tokens of DESIGN.md ("Documento": warm graphite on white, Notion graphite in dark). Light is the
+ * default; dark follows the system. Color means outcome: five families (done, doing, wait, req,
+ * neutral) plus alert; brand blue means "you / here / focus". No other hue in the app.
+ */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #37352f;
+  --card: #ffffff;
+  --card-foreground: #37352f;
+  --popover: #ffffff;
+  --popover-foreground: #37352f;
+  --primary: #37352f;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f7f5;
+  --secondary-foreground: #37352f;
+  --muted: #f7f7f5;
+  --muted-foreground: #787774;
+  --faint: #a5a4a0;
+  --accent: rgba(55, 53, 47, 0.05);
+  --accent-foreground: #37352f;
+  --destructive: #b32a35;
+  --destructive-wash: #ffe2dd;
+  --border: #ebebea;
+  --input: #d9d8d4;
+  --sidebar: #f8f8f7;
+  --brand: #2383e2;
+  --brand-foreground: #ffffff;
+  --brand-wash: rgba(35, 131, 226, 0.07);
+  /* outcome families: fill + text of the same hue (4.5:1) */
+  --done: #dbeddb;
+  --done-fg: #2b6a3a;
+  --doing: #d3e5ef;
+  --doing-fg: #16597f;
+  --wait: #fbecc8;
+  --wait-fg: #7d5a00;
+  --req: #e8deee;
+  --req-fg: #6b4589;
+  --req-solid: #7c4fc4;
+  --req-solid-fg: #ffffff;
+  --neutral: #efefed;
+  --neutral-fg: #6b6a66;
+  /* alert: overdue (card page, live state only). Not --destructive. */
+  --alert: #c4620f;
+  --alert-foreground: #ffffff;
+  --alert-ink: #9a4c0b;
+  --alert-wash: #fcf0e4;
+  /* hairline inside every photo, so a light photo keeps an edge on the light page */
+  --avatar-ring: rgba(55, 53, 47, 0.16);
+  --shadow-pop: 0 0 0 1px var(--border), 0 12px 32px rgba(0, 0, 0, 0.14);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 6px;
+  --sidebar-foreground: #37352f;
+  --sidebar-primary: #37352f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(55, 53, 47, 0.05);
+  --sidebar-accent-foreground: #37352f;
+  --sidebar-border: #ebebea;
+  --sidebar-ring: var(--ring);
+  /* motion (DESIGN.md "Motion"): three easings, four durations */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 280ms;
+  --dur-4: 900ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #191919;
+    --foreground: #e3e2e0;
+    --card: #202020;
+    --card-foreground: #e3e2e0;
+    --popover: #202020;
+    --popover-foreground: #e3e2e0;
+    --primary: #e3e2e0;
+    --primary-foreground: #191919;
+    --secondary: #222222;
+    --secondary-foreground: #e3e2e0;
+    --muted: #222222;
+    --muted-foreground: #9b9a97;
+    --faint: #6f6e6b;
+    --accent: rgba(255, 255, 255, 0.045);
+    --accent-foreground: #e3e2e0;
+    --destructive: #ff8a8a;
+    --destructive-wash: #522e2a;
+    --border: #2a2a2a;
+    --input: #4a4a48;
+    --sidebar: #1d1d1d;
+    --brand: #4ea1e8;
+    --brand-foreground: #191919;
+    --brand-wash: rgba(78, 161, 232, 0.08);
+    --done: #1f3a29;
+    --done-fg: #86d4a0;
+    --doing: #1b3347;
+    --doing-fg: #8ec6ef;
+    --wait: #45341a;
+    --wait-fg: #f0c46e;
+    --req: #35284a;
+    --req-fg: #cbaaf2;
+    --req-solid: #8d63d6;
+    --req-solid-fg: #ffffff;
+    --neutral: #2a2a2a;
+    --neutral-fg: #a3a29f;
+    --alert: #e08a3c;
+    --alert-foreground: #191919;
+    --alert-ink: #efb184;
+    --alert-wash: #2e241b;
+    --avatar-ring: rgba(255, 255, 255, 0.2);
+    --sidebar-foreground: #e3e2e0;
+    --sidebar-primary: #e3e2e0;
+    --sidebar-primary-foreground: #191919;
+    --sidebar-accent: rgba(255, 255, 255, 0.045);
+    --sidebar-accent-foreground: #e3e2e0;
+    --sidebar-border: #2a2a2a;
+  }
+}
+
+/* Derived tokens: declared once, they resolve against the theme values above. */
+:root {
+  --ring: var(--brand);
+  /* a card's live status (card page) maps onto the outcome families: components ask for a status */
+  --status-inbox: var(--neutral-fg);
+  --status-inbox-bg: var(--neutral);
+  --status-todo: var(--neutral-fg);
+  --status-todo-bg: var(--neutral);
+  --status-doing: var(--doing-fg);
+  --status-doing-bg: var(--doing);
+  --status-waiting: var(--wait-fg);
+  --status-waiting-bg: var(--wait);
+  --status-done: var(--done-fg);
+  --status-done-bg: var(--done);
+  --status-discarded: var(--neutral-fg);
+  --status-discarded-bg: var(--neutral);
+  --request: var(--req-fg);
+  --request-bg: var(--req);
+  /* the waiting box of the card page: a wash of the wait family */
+  --wait-wash: color-mix(in oklab, var(--wait) 55%, var(--background));
+  /* a connected agent (sidebar dot, Agentes) and a copied phrase */
+  --ok: var(--done-fg);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 16px;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :is(button, [role="button"], a[href], select, summary, label[for]):not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Reduced motion: opacity only, no movement, no stagger (DESIGN.md "Motion" rule 8). Animations
+   keep running so fades still read, but every keyframe that moves is overridden in caldo.css. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

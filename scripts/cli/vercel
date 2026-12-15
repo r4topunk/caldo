@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Vercel CLI with credentials local to this repo (.cli/vercel, git-ignored); the global login is untouched.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+mkdir -p "$root/.cli/vercel"
+exec vercel --global-config "$root/.cli/vercel" "$@"

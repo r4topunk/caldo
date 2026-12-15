@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Supabase CLI with an access token local to this repo (.cli/supabase-token, git-ignored).
+# `supabase login` would write the global keychain, so the token comes from a file instead:
+# create one at https://supabase.com/dashboard/account/tokens and save it to .cli/supabase-token.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+token_file="$root/.cli/supabase-token"
+if [[ ! -s "$token_file" ]]; then
+  echo "Missing $token_file (create a token at https://supabase.com/dashboard/account/tokens)." >&2
+  exit 1
+fi
+SUPABASE_ACCESS_TOKEN="$(<"$token_file")" exec supabase --workdir "$root" "$@"

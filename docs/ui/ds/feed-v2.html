@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldo: feed por projeto</title>
+<style>
+/* ---------- Tokens: light (default) ---------- */
+:root, .t-light {
+  color-scheme: light;
+  --background: #f8f7f4;
+  --foreground: #37352f;
+  --card: #ffffff;
+  --card-foreground: #37352f;
+  --popover: #ffffff;
+  --popover-foreground: #37352f;
+  --primary: #37352f;
+  --primary-foreground: #ffffff;
+  --secondary: #efeeea;
+  --secondary-foreground: #37352f;
+  --muted: #f1f0ec;
+  --muted-foreground: #6b6964;
+  --accent: #efeeea;
+  --accent-foreground: #37352f;
+  --destructive: #b32a35;
+  --border: #e6e4df;
+  --input: #8a8780;
+  /* Notion tag pastels: fill + same-hue text (>= 4.9:1 on its fill) */
+  --tag-gray: #e3e2e0;   --tag-gray-foreground: #615f5c;
+  --tag-brown: #eee0da;  --tag-brown-foreground: #87523a;
+  --tag-orange: #fadec9; --tag-orange-foreground: #8f5013;
+  --tag-yellow: #fdecc8; --tag-yellow-foreground: #885e00;
+  --tag-green: #dbeddb;  --tag-green-foreground: #336f3e;
+  --tag-blue: #d3e5ef;   --tag-blue-foreground: #08668e;
+  --tag-purple: #e8deee; --tag-purple-foreground: #754e90;
+  --tag-pink: #f5e0e9;   --tag-pink-foreground: #93486e;
+  --tag-red: #ffe2dd;    --tag-red-foreground: #a0483e;
+  /* alert: espera venceu, parado. Not --destructive. */
+  --alert: #ad5a0e;
+  --alert-foreground: #ffffff;
+  --alert-ink: #8f5013;
+  --alert-wash: #fcf0e4;
+  --wait-wash: #f6f2f9;
+  /* a hairline inside every photo, so a light photo still has an edge on the light page */
+  --avatar-ring: rgb(55 53 47 / 0.18);
+  /* org accent: lightness fixed by the system */
+  --brand-l: 0.50;
+  --brand-wash-l: 0.955;
+  --brand-wash-k: 0.25;
+  --brand-foreground: #ffffff;
+  --shadow-pop: 0 1px 2px rgb(55 53 47 / 0.06), 0 6px 20px rgb(55 53 47 / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #191919;
+    --foreground: #e1e0dc;
+    --card: #202020;
+    --card-foreground: #e1e0dc;
+    --popover: #252525;
+    --popover-foreground: #e1e0dc;
+    --primary: #e1e0dc;
+    --primary-foreground: #191919;
+    --secondary: #2c2c2c;
+    --secondary-foreground: #e1e0dc;
+    --muted: #262626;
+    --muted-foreground: #a19f9b;
+    --accent: #2c2c2c;
+    --accent-foreground: #e1e0dc;
+    --destructive: #ff8a8a;
+    --border: #2f2f2f;
+    --input: #74726e;
+    --tag-gray: #373737;   --tag-gray-foreground: #a8a7a3;
+    --tag-brown: #4a3228;  --tag-brown-foreground: #ca9e8a;
+    --tag-orange: #5c3b23; --tag-orange-foreground: #e4aa7e;
+    --tag-yellow: #564328; --tag-yellow-foreground: #dab678;
+    --tag-green: #243d30;  --tag-green-foreground: #7bb48e;
+    --tag-blue: #143a4e;   --tag-blue-foreground: #71adcf;
+    --tag-purple: #3c2d49; --tag-purple-foreground: #b496d0;
+    --tag-pink: #4e2c3c;   --tag-pink-foreground: #d195b0;
+    --tag-red: #522e2a;    --tag-red-foreground: #de958b;
+    --alert: #e0904a;
+    --alert-foreground: #191919;
+    --alert-ink: #efb184;
+    --alert-wash: #2e241b;
+    --wait-wash: #29232f;
+    --avatar-ring: rgb(255 255 255 / 0.28);
+    --brand-l: 0.76;
+    --brand-wash-l: 0.31;
+    --brand-wash-k: 0.35;
+    --brand-foreground: #191919;
+    --shadow-pop: 0 0 0 1px #2f2f2f, 0 10px 28px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme="dark"], .t-dark {
+  color-scheme: dark;
+  --background: #191919;
+  --foreground: #e1e0dc;
+  --card: #202020;
+  --card-foreground: #e1e0dc;
+  --popover: #252525;
+  --popover-foreground: #e1e0dc;
+  --primary: #e1e0dc;
+  --primary-foreground: #191919;
+  --secondary: #2c2c2c;
+  --secondary-foreground: #e1e0dc;
+  --muted: #262626;
+  --muted-foreground: #a19f9b;
+  --accent: #2c2c2c;
+  --accent-foreground: #e1e0dc;
+  --destructive: #ff8a8a;
+  --border: #2f2f2f;
+  --input: #74726e;
+  --tag-gray: #373737;   --tag-gray-foreground: #a8a7a3;
+  --tag-brown: #4a3228;  --tag-brown-foreground: #ca9e8a;
+  --tag-orange: #5c3b23; --tag-orange-foreground: #e4aa7e;
+  --tag-yellow: #564328; --tag-yellow-foreground: #dab678;
+  --tag-green: #243d30;  --tag-green-foreground: #7bb48e;
+  --tag-blue: #143a4e;   --tag-blue-foreground: #71adcf;
+  --tag-purple: #3c2d49; --tag-purple-foreground: #b496d0;
+  --tag-pink: #4e2c3c;   --tag-pink-foreground: #d195b0;
+  --tag-red: #522e2a;    --tag-red-foreground: #de958b;
+  --alert: #e0904a;
+  --alert-foreground: #191919;
+  --alert-ink: #efb184;
+  --alert-wash: #2e241b;
+  --wait-wash: #29232f;
+  --avatar-ring: rgb(255 255 255 / 0.28);
+  --brand-l: 0.76;
+  --brand-wash-l: 0.31;
+  --brand-wash-k: 0.35;
+  --brand-foreground: #191919;
+  --shadow-pop: 0 0 0 1px #2f2f2f, 0 10px 28px rgb(0 0 0 / 0.5);
+}
+/* the org sets hue + chroma only. Allowed hue windows (OKLCH): 101 to 127°, 175 to 214°, 255 to 287°;
+   everything else sits within 20° of a status ink or in the alert/destructive band. chroma <= 0.14 */
+:root { --brand-h: 265; --brand-c: 0.14; }
+:root[data-brand="petroleo"] { --brand-h: 195; --brand-c: 0.10; }
+:root[data-brand="oliva"] { --brand-h: 114; --brand-c: 0.10; }
+/* derived tokens, re-declared wherever theme or brand can change */
+:root, .t-light, .t-dark, .br {
+  --brand: oklch(var(--brand-l) var(--brand-c) var(--brand-h));
+  --brand-wash: oklch(var(--brand-wash-l) calc(var(--brand-c) * var(--brand-wash-k)) var(--brand-h));
+  --ring: var(--brand);
+  /* semantic aliases onto the tag palette */
+  --status-inbox: var(--tag-gray-foreground);      --status-inbox-bg: var(--tag-gray);
+  --status-todo: var(--tag-blue-foreground);       --status-todo-bg: var(--tag-blue);
+  --status-doing: var(--tag-yellow-foreground);    --status-doing-bg: var(--tag-yellow);
+  --status-waiting: var(--tag-purple-foreground);  --status-waiting-bg: var(--tag-purple);
+  --status-done: var(--tag-green-foreground);      --status-done-bg: var(--tag-green);
+  --status-discarded: var(--tag-gray-foreground);  --status-discarded-bg: var(--tag-gray);
+  --request: var(--tag-pink-foreground);           --request-bg: var(--tag-pink);
+}
+:root {
+  --radius: 0.625rem; /* 10px: cards, frames. md 8px: buttons, fields. sm 6px: chips */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 14px/20px var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a[href] { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+.g { width: 16px; height: 16px; flex: none; display: block; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Shell ---------- */
+.nav { position: sticky; top: 0; z-index: 5; background: var(--background); border-bottom: 1px solid var(--border); }
+.nav-in { max-width: 792px; margin: 0 auto; padding: 0 16px; height: 52px; display: flex; align-items: center; gap: 16px; }
+.brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.brand i { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.brand span { font-weight: 400; color: var(--muted-foreground); font-size: 13px; }
+.nav nav { margin-left: auto; display: flex; gap: 4px; }
+.nav nav a { padding: 6px 10px; border-radius: var(--radius-md); color: var(--muted-foreground); transition: background-color .12s ease-out; }
+.nav nav a:hover { background: var(--accent); }
+.nav nav a[aria-current] { background: var(--brand-wash); color: var(--foreground); font-weight: 500; }
+.theme { color: var(--muted-foreground); font-size: 12px; padding: 4px 8px; border-radius: var(--radius-md); }
+.theme:hover { background: var(--accent); }
+main { max-width: 792px; margin: 0 auto; padding: 28px 16px 96px; }
+
+/* ---------- Page head: what period am I looking at ---------- */
+.head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.head h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; }
+.head .sub { color: var(--muted-foreground); padding-bottom: 3px; }
+.seg { margin-left: auto; display: inline-flex; padding: 2px; border-radius: var(--radius-md); background: var(--muted); }
+.seg button { padding: 4px 12px; border-radius: 6px; color: var(--muted-foreground); font-size: 13px; line-height: 20px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--foreground); font-weight: 500; box-shadow: 0 0 0 1px var(--border); }
+
+/* ---------- People and project marks ---------- */
+.av { width: 20px; height: 20px; border-radius: 50%; display: block; flex: none; object-fit: cover; box-shadow: 0 0 0 1px var(--avatar-ring); background: var(--muted); }
+.av.me { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--brand); }
+.pi { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; flex: none; object-fit: cover; box-shadow: 0 0 0 1px var(--avatar-ring); background: var(--tag-gray); color: var(--tag-gray-foreground); font-size: 11px; font-weight: 700; line-height: 1; }
+.pi.lg { width: 28px; height: 28px; border-radius: 7px; font-size: 14px; }
+.stack { display: flex; }
+.stack .av + .av { margin-left: -6px; box-shadow: 0 0 0 2px var(--background); }
+
+/* ---------- Attention: live state, one line each ---------- */
+.attn { margin-top: 24px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.attn h2 { margin: 0; padding: 10px 14px 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; }
+.attn h2 b { font-weight: 600; color: var(--alert-ink); }
+.attn ul { list-style: none; margin: 0; padding: 0; }
+.attn li { border-top: 1px solid var(--border); padding: 9px 14px; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+.attn .what { display: flex; align-items: center; gap: 10px; flex: 1 1 300px; min-width: 0; }
+.attn .ttl { font-weight: 600; overflow-wrap: anywhere; }
+.attn .ttl:hover { text-decoration: underline; text-underline-offset: 3px; }
+.attn .why { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 13px; margin-left: 30px; }
+.attn .lead { color: var(--alert-ink); }
+.attn .lead.req { color: var(--request); }
+.over { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; background: var(--alert); color: var(--alert-foreground); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.stale { color: var(--alert-ink); font-weight: 600; white-space: nowrap; }
+.you { color: var(--brand); font-weight: 600; }
+
+/* ---------- Filters: one row, toggles ---------- */
+.filters { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.fgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fgroup > span { font-size: 12px; color: var(--muted-foreground); margin-right: 2px; }
+.tog { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px; border-radius: 8px; border: 1px solid transparent; transition: background-color .12s ease-out, border-color .12s ease-out, opacity .12s ease-out; }
+.tog.p { padding: 0 8px 0 4px; font-size: 13px; }
+.tog:hover { background: var(--accent); }
+.tog[aria-pressed="true"] { background: var(--brand-wash); border-color: var(--brand); }
+.filters.some .tog[aria-pressed="false"] { opacity: .55; }
+.filters.some .tog[aria-pressed="false"]:hover, .filters.some .tog[aria-pressed="false"]:focus-visible { opacity: 1; }
+.clear { font-size: 13px; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.clear[hidden] { display: none; }
+
+/* ---------- Project sections ---------- */
+.proj { margin-top: 28px; }
+.proj-h { display: flex; align-items: center; gap: 10px; padding: 0 2px 8px; }
+.proj-h h2 { margin: 0; font-size: 16px; line-height: 28px; font-weight: 700; }
+.proj-h .sum { color: var(--muted-foreground); font-size: 13px; }
+.proj-h .stack { margin-left: auto; }
+.cards { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.card { padding: 12px 14px; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; }
+.card + .card { border-top: 1px solid var(--border); }
+.card > .mk { grid-row: 1; height: 22px; display: grid; place-items: center; }
+.card > .t { grid-column: 2; font-size: 15px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.card > .t a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ref { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted-foreground); white-space: nowrap; }
+.card > .meta { grid-column: 3; height: 22px; display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card > .fact, .card > .extra, .card > .log { grid-column: 2 / 4; }
+.fact { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.fact .st { font-weight: 600; }
+.fact .tx { color: var(--foreground); }
+.extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
+.extra .st { font-weight: 600; margin-right: 2px; }
+.lnk { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 24px; padding: 0 8px 0 6px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--background); font-size: 13px; line-height: 18px; transition: border-color .12s ease-out; }
+.lnk:hover { border-color: var(--input); }
+.lnk .g { width: 14px; height: 14px; color: var(--muted-foreground); }
+.lnk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lnk small { font-size: 12px; color: var(--muted-foreground); }
+.more { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px 0 2px; border-radius: var(--radius-sm); font-size: 13px; color: var(--muted-foreground); }
+.more:hover { background: var(--accent); }
+.more .g { width: 14px; height: 14px; transition: transform .12s ease-out; }
+.more[aria-expanded="true"] .g { transform: rotate(180deg); }
+.log { list-style: none; margin: 6px 0 0; padding: 0 0 0 10px; border-left: 1px solid var(--border); display: grid; gap: 6px; }
+.log[hidden] { display: none; }
+.log li { display: grid; grid-template-columns: 40px 20px minmax(0, 1fr); column-gap: 8px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.log time { font-variant-numeric: tabular-nums; font-size: 12px; }
+.log b { font-weight: 500; color: var(--foreground); }
+
+.s-inbox { color: var(--status-inbox); } .s-todo { color: var(--status-todo); } .s-doing { color: var(--status-doing); }
+.s-waiting { color: var(--status-waiting); } .s-done { color: var(--status-done); } .s-discarded { color: var(--status-discarded); } .s-request { color: var(--request); }
+
+.empty { margin-top: 28px; padding: 28px 16px; text-align: center; color: var(--muted-foreground); border: 1px dashed var(--border); border-radius: var(--radius); }
+.empty button { margin-top: 8px; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.foot { margin-top: 40px; color: var(--muted-foreground); font-size: 12px; line-height: 18px; }
+
+@media (max-width: 520px) {
+  main { padding-top: 20px; }
+  .head h1 { font-size: 22px; }
+  .attn .why { flex-basis: 100%; }
+  .proj-h .sum { flex-basis: 100%; order: 3; margin-left: 38px; margin-top: -10px; }
+  .proj-h { flex-wrap: wrap; }
+  .theme { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- six statuses, six silhouettes: broken ring, ring, triangle, solid square, check, slashed ring.
+         Hand-authored on purpose (accepted exception): a shape system that must survive without color; no icon library ships it. -->
+    <symbol id="g-inbox" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.3 2.1"/></symbol>
+    <symbol id="g-todo" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="g-doing" viewBox="0 0 16 16"><path d="M4.6 2.9 13 8l-8.4 5.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="g-waiting" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M4.8 1.8h6.4a3 3 0 0 1 3 3v6.4a3 3 0 0 1-3 3H4.8a3 3 0 0 1-3-3V4.8a3 3 0 0 1 3-3zM5.6 5.2v5.6h1.7V5.2zm3.1 0v5.6h1.7V5.2z"/></symbol>
+    <symbol id="g-done" viewBox="0 0 16 16"><path d="M2.6 8.6l3.6 3.6 7.2-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="g-discarded" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.2 13.8 13.8 2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <!-- Everything below is a Lucide icon (lucide-react 1.70.0, ISC; already a dependency of the app), path data copied
+         from node_modules/lucide-react/dist/esm/icons/<name>.mjs. Lucide defaults: 24 grid, stroke 2, round caps and joins.
+         The app renders these with the lucide-react component of the same name; nothing here is drawn by hand. -->
+    <!-- lucide: inbox (new request) -->
+    <symbol id="g-request" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g></symbol>
+    <!-- lucide: git-pull-request (pull request link) -->
+    <symbol id="g-l-pr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/></g></symbol>
+    <!-- lucide: git-merge (enriched chip, merged) -->
+    <symbol id="g-l-merged" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></g></symbol>
+    <!-- lucide: git-pull-request-closed (enriched chip, closed) -->
+    <symbol id="g-l-closed" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 3.5 5 5"/><path d="m15.5 8.5 5-5"/><path d="M18 11.62V15"/><path d="M6 9v12"/><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/></g></symbol>
+    <!-- lucide: git-pull-request-draft (enriched chip, draft) -->
+    <symbol id="g-l-draft" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M18 6V5"/><path d="M18 11v-1"/><line x1="6" x2="6" y1="9" y2="21"/></g></symbol>
+    <!-- lucide: git-commit-horizontal (commit link) -->
+    <symbol id="g-l-commit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></g></symbol>
+    <!-- lucide: circle-dot (issue link) -->
+    <symbol id="g-l-issue" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="10"/></g></symbol>
+    <!-- lucide: workflow (workflow run link) -->
+    <symbol id="g-l-run" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></g></symbol>
+    <!-- lucide: file-diff (pull request files link) -->
+    <symbol id="g-l-diff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/></g></symbol>
+    <!-- lucide: file-code (file in a repo) -->
+    <symbol id="g-l-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></g></symbol>
+    <!-- lucide: sheet (Google Sheets) -->
+    <symbol id="g-l-sheet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/></g></symbol>
+    <!-- lucide: file-text (Google Docs) -->
+    <symbol id="g-l-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></g></symbol>
+    <!-- lucide: folder (Google Drive folder) -->
+    <symbol id="g-l-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g></symbol>
+    <!-- lucide: pen-tool (Figma file) -->
+    <symbol id="g-l-design" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 13-.654-4.736a4 4 0 00-2.756-3.266l-9.163-2.9a2 2 0 00-2.017.493l-.82.819a2 2 0 00-.492 2.017l2.9 9.163a4 4 0 003.266 2.756L13 18"/><path d="M18.648 12.352a1.205 1.205 0 011.704 0l1.296 1.296a1.205 1.205 0 010 1.704l-6.296 6.296a1.205 1.205 0 01-1.704 0l-1.296-1.296a1.205 1.205 0 010-1.704z"/><path d="m3 3 6.586 6.586"/><circle cx="11" cy="11" r="2"/></g></symbol>
+    <!-- lucide: circle-play (video) -->
+    <symbol id="g-l-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></g></symbol>
+    <!-- lucide: image (image or social post) -->
+    <symbol id="g-l-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></g></symbol>
+    <!-- lucide: globe (any other site) -->
+    <symbol id="g-l-site" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></g></symbol>
+    <!-- lucide: message-square-text (update with text) -->
+    <symbol id="g-upd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></g></symbol>
+    <!-- lucide: triangle-alert -->
+    <symbol id="g-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g></symbol>
+    <!-- lucide: chevron-down -->
+    <symbol id="g-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- lucide: check -->
+    <symbol id="g-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- lucide: plus -->
+    <symbol id="g-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></g></symbol>
+    <!-- lucide: x -->
+    <symbol id="g-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></symbol>
+    <!-- lucide: copy -->
+    <symbol id="g-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
+    <!-- lucide: arrow-right (from/to) -->
+    <symbol id="g-arrow-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></g></symbol>
+    <!-- lucide: arrow-left (back to the feed) -->
+    <symbol id="g-arrow-left" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></g></symbol>
+    <!-- lucide: circle-alert (feed failed to load) -->
+    <symbol id="g-circle-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></g></symbol>
+    <!-- lucide: rotate-cw (Tentar de novo) -->
+    <symbol id="g-rotate-cw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></g></symbol>
+    <!-- lucide: search (overflow list of the filter bar) -->
+    <symbol id="g-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></symbol>
+  </defs>
+</svg>
+<header class="nav"><div class="nav-in">
+  <div class="brand">caldo <i></i><span>SOLAR</span></div>
+  <nav aria-label="Principal"><a href="#" aria-current="page">Feed</a><a href="#">Projetos</a></nav>
+  <button class="theme" type="button" id="theme">tema: sistema</button>
+  <span id="me"></span>
+</div></header>
+<main>
+  <div class="head">
+    <h1 id="h1">Hoje</h1><span class="sub" id="sub"></span>
+    <div class="seg" role="group" aria-label="Período">
+      <button type="button" data-period="day" aria-pressed="true">Hoje</button><button type="button" data-period="week" aria-pressed="false">Semana</button>
+    </div>
+  </div>
+  <section class="attn" aria-labelledby="attn-h"><h2 id="attn-h">Pede atenção <b id="attn-n"></b></h2><ul id="attn"></ul></section>
+  <div class="filters" id="filters">
+    <div class="fgroup" role="group" aria-label="Projetos"><span>Projetos</span><span id="fp" style="display:contents"></span></div>
+    <div class="fgroup" role="group" aria-label="Pessoas"><span>Pessoas</span><span id="fw" style="display:contents"></span></div>
+    <button class="clear" type="button" id="clear" hidden>Limpar filtros</button>
+  </div>
+  <div id="list" aria-live="polite"></div>
+  <p class="foot">Estudo de layout com os tokens do Pastel. Todos os dados são fictícios. Nada é escrito por esta tela.</p>
+</main>
+<script>
+var AV_COLORS = { ralfdev: "#8a6f5a", skyler: "#7a5a86", Gabe: "#5d7a55", carla: "#a0674f", rfontes: "#4f6b8a", bruno: "#6b6b8a", diego: "#8a7a4f" };
+function avatarSvg(name, color) {
+  var ini = name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="' + color + '"/><text x="24" y="31" font-family="sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#fff">' + ini + "</text></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+var AV = {};
+Object.keys(AV_COLORS).forEach(function (k) { AV[k] = avatarSvg(k, AV_COLORS[k]); });
+var PICON = {};
+var ME = "ralfdev";
+var PEOPLE = { ralfdev: "ralf", skyler: "xvito", Gabe: "Gabe", carla: "Carla", rfontes: "Rodrigo Fontes", bruno: "Bruno", diego: "Diego" };
+var PROJECTS = { birch: "BIRCH", grove: "Grove", kite: "Kite", nimbus: "Nimbus", sage: "Sage", solar: "SOLAR" };
+var ST = { inbox: "Entrada", todo: "A fazer", doing: "Fazendo", waiting: "Aguardando", done: "Feito", discarded: "Descartado", request: "Pedido" };
+var SUM = { waiting: ["aguardando", "aguardando"], doing: ["em andamento", "em andamento"], done: ["feito", "feitos"], request: ["pedido", "pedidos"], todo: ["a fazer", "a fazer"], discarded: ["descartado", "descartados"], inbox: ["na entrada", "na entrada"] };
+var SUM_ORDER = ["waiting", "request", "doing", "todo", "done", "discarded", "inbox"];
+var DAYS = ["seg", "ter", "qua"];
+var GH = "https://github.com/";
+/* one row per card that moved in the period. st = where the card is now. ev = what was written, newest first */
+var CARDS = [
+  { p: "birch", ref: "BIRCH-41", title: "Autorizar o portal no Safe de lock do BIRCH", st: "waiting", d: 2, t: "16:48", tx: "assinaturas do Safe de lock (3 de 6). Olhar de novo sex, 13 nov.",
+    ev: [{ t: "16:48", who: "skyler", what: "pôs em espera", via: "claude-code" }] },
+  { p: "birch", ref: "BIRCH-44", title: "Fazer a tela de bloqueio cobrir as sheets abertas", st: "doing", d: 2, t: "15:10", tx: "CI verde na branch. Falta testar no iPhone com o Face ID ligado.",
+    links: [{ k: "run", label: "birch-ios-app", sub: "run 43072322443", url: GH + "solar-co/birch-ios-app/actions/runs/43072322443" }],
+    ev: [{ t: "15:10", who: "Gabe", what: "registrou uma atualização", via: "cursor" }, { t: "14:40", who: "Gabe", what: "começou. Pronto quando a tela de bloqueio cobre qualquer sheet aberta, no iPhone e no Mac", via: "cursor" }] },
+  { p: "birch", ref: "BIRCH-46", title: "Revisar o texto da App Store do BIRCH antes do envio", st: "request", d: 2, t: "14:20", req: { from: "bruno", to: "ralfdev" },
+    ev: [{ t: "14:20", who: "bruno", what: "pediu para você", via: "chatgpt" }] },
+  { p: "birch", ref: "BIRCH-47", title: "Gravar a prévia do app para a App Store", st: "doing", d: 2, t: "09:40", tx: "Pronto quando a prévia de 30 s estiver exportada e na pasta do BIRCH no Drive.",
+    ev: [{ t: "09:40", who: "ralfdev", what: "começou", via: "claude-code" }] },
+  { p: "solar", ref: "SOLAR-51", title: "Mostrar os checkouts recentes na home da SOLAR", st: "done", d: 2, t: "16:23",
+    links: [{ k: "pr", label: "portal #316", url: GH + "solar-co/web/pull/316" }],
+    ev: [{ t: "16:23", who: "skyler", what: "concluiu", via: "claude-code" }] },
+  { p: "sage", ref: "SAGE-88", title: "Abrir o menu Criar pelo botão + no celular", st: "done", d: 2, t: "12:10",
+    links: [{ k: "pr", label: "sage-app #281", url: GH + "solar-co/sage-app/pull/281" }],
+    ev: [{ t: "12:10", who: "carla", what: "registrou como feito", via: "claude-ai" }] },
+  { p: "sage", ref: "SAGE-89", title: "Postar o vídeo do jogo de dados no Instagram", st: "done", d: 2, t: "11:58",
+    links: [{ k: "image", label: "Reel no Instagram", url: "https://www.instagram.com/reel/exemplo/" }],
+    ev: [{ t: "11:58", who: "carla", what: "registrou como feito", via: "claude-ai" }] },
+  { p: "sage", ref: "SAGE-85", title: "Levar o visual do Coach Max para o jogo de dados", st: "doing", d: 2, t: "11:40", tx: "Layout fechado com o visual do Coach Max do app. Ficaram duas correções pequenas para hoje.",
+    links: [{ k: "design", label: "Coach Max dados", sub: "Figma", url: "https://www.figma.com/design/exemplo/Coach-Max-dados" }],
+    ev: [{ t: "11:40", who: "carla", what: "concluiu a subtarefa Deixar o modal rolar com o celular deitado", via: "claude-ai" }, { t: "11:32", who: "carla", what: "concluiu a subtarefa Focar o PLAY quando o jogo abre", via: "claude-ai" }, { t: "11:20", who: "carla", what: "registrou uma atualização", via: "claude-ai" }] },
+  { p: "nimbus", ref: "NIMBUS-12", title: "Montar uma loja própria para a Nimbus", st: "discarded", d: 2, t: "11:00", tx: "O catálogo da Nimbus entrou na loja do grove.example.com. Não precisa de outra loja.",
+    ev: [{ t: "11:00", who: "rfontes", what: "descartou", via: "claude-ai" }] },
+  { p: "grove", ref: "GROVE-24", title: "Mostrar as bounties do site na home do Grove", st: "doing", d: 2, t: "10:05", tx: "A issue lista o que a home deve mostrar. O PR da Carla já põe as bounties da equipe primeiro.",
+    links: [{ k: "issue", label: "grove-site #22", url: GH + "solar-co/grove-site/issues/22" }, { k: "pr", label: "grove-site #21", url: GH + "solar-co/grove-site/pull/21" }],
+    ev: [{ t: "10:05", who: "diego", what: "registrou uma atualização", via: "claude-ai" }] },
+  { p: "birch", ref: "BIRCH-39", title: "Mostrar no tesouro do BIRCH onde está a tokenomics", st: "done", d: 1, t: "23:30",
+    links: [{ k: "pr", label: "portal #312", url: GH + "solar-co/web/pull/312" }],
+    ev: [{ t: "23:30", who: "ralfdev", what: "concluiu", via: "claude-code" }] },
+  { p: "grove", ref: "GROVE-25", title: "Fechar o orçamento do vídeo de dezembro do Grove", st: "request", d: 1, t: "17:45", req: { from: "skyler", to: "rfontes" },
+    ev: [{ t: "17:45", who: "skyler", what: "pediu para Rodrigo Fontes", via: "claude-code" }] },
+  { p: "kite", ref: "KITE-13", title: "Atualizar a planilha de estoque da Kite", st: "done", d: 1, t: "09:12",
+    links: [{ k: "sheet", label: "Planilha do Google", url: "https://docs.google.com/spreadsheets/d/exemplo" }],
+    ev: [{ t: "09:12", who: "bruno", what: "registrou como feito", via: "chatgpt" }] },
+  { p: "solar", ref: "SOLAR-50", title: "Colocar o Coach Max no banner do email da Sage", st: "done", d: 0, t: "18:02",
+    links: [{ k: "pr", label: "portal #315", url: GH + "solar-co/web/pull/315" }],
+    ev: [{ t: "18:02", who: "skyler", what: "concluiu", via: "claude-code" }] },
+  { p: "sage", ref: "SAGE-80", title: "Publicar o app da Sage na Play Store", st: "waiting", d: 0, t: "15:30", tx: "revisão do app pelo Google Play. Olhar de novo ter, 10 nov.",
+    links: [{ k: "pr", label: "sage-mobile #105", url: GH + "solar-co/sage-mobile/pull/105" }],
+    ev: [{ t: "15:30", who: "rfontes", what: "pôs em espera", via: "claude-ai" }] },
+  { p: "grove", ref: "GROVE-23", title: "Deixar vídeos grandes de claim subirem com progresso", st: "done", d: 0, t: "11:20",
+    links: [{ k: "pr", label: "grove-site #16", url: GH + "solar-co/grove-site/pull/16" }],
+    ev: [{ t: "11:20", who: "carla", what: "concluiu", via: "claude-ai" }] }
+];
+/* live state: only here and on the card page */
+var ATTN = [
+  { kind: "over", p: "sage", ref: "SAGE-80", title: "Publicar o app da Sage na Play Store", chip: "espera venceu ontem", why: "revisão do Google Play", who: "rfontes" },
+  { kind: "req", p: "birch", ref: "BIRCH-46", title: "Revisar o texto da App Store do BIRCH antes do envio", why: "pediu para você hoje às 14:20", who: "bruno" },
+  { kind: "stale", p: "solar", ref: "SOLAR-47", title: "Ligar o domínio example.com na landing nova", chip: "parado há 3 dias úteis", who: "ralfdev" },
+  { kind: "stale", p: "sage", ref: "SAGE-72", title: "Traduzir o app da Sage para pt-BR", chip: "parado há 4 dias úteis", who: "Gabe" }
+];
+
+var F = { period: "day", p: [], w: [] };
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function g(id, cls) { return '<svg class="g' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#g-' + id + '"/></svg>'; }
+function av(w) { return '<img class="av' + (w === ME ? " me" : "") + '" src="' + AV[w] + '" alt="' + esc(PEOPLE[w]) + (w === ME ? " (você)" : "") + '" title="' + esc(PEOPLE[w]) + (w === ME ? " (você)" : "") + '" width="20" height="20">'; }
+function pi(p, lg) {
+  return PICON[p] ? '<img class="pi' + (lg ? " lg" : "") + '" src="' + PICON[p] + '" alt="" width="20" height="20">' : '<span class="pi' + (lg ? " lg" : "") + '" aria-hidden="true">' + PROJECTS[p][0] + "</span>";
+}
+function nm(w) { return w === ME ? '<span class="you">você</span>' : "<b>" + esc(PEOPLE[w]) + "</b>"; }
+function people(c) { var s = []; c.ev.forEach(function (e) { if (s.indexOf(e.who) < 0) s.push(e.who); }); return s; }
+function visible() {
+  return CARDS.filter(function (c) {
+    if (F.period === "day" && c.d !== 2) return false;
+    if (F.p.length && F.p.indexOf(c.p) < 0) return false;
+    if (F.w.length && !people(c).some(function (w) { return F.w.indexOf(w) >= 0; })) return false;
+    return true;
+  });
+}
+function link(l) {
+  return '<a class="lnk" href="' + esc(l.url) + '" title="' + esc(l.url) + '">' + g("l-" + l.k) + "<span>" + esc(l.label) + "</span>" + (l.sub ? "<small>" + esc(l.sub) + "</small>" : "") + "</a>";
+}
+function fact(c) {
+  if (c.req) return '<p class="fact"><span class="st s-request">Pedido</span> de ' + nm(c.req.from) + " para " + nm(c.req.to) + "</p>";
+  return '<p class="fact"><span class="st s-' + c.st + '">' + ST[c.st] + "</span>" + (c.tx ? ' <span class="tx">' + esc(c.tx) + "</span>" : "") + "</p>";
+}
+function cardRow(c, i) {
+  var id = "log-" + c.ref, who = people(c), when = (F.period === "week" ? DAYS[c.d] + " " : "") + c.t, n = c.ev.length;
+  var bare = !c.tx && !c.req;
+  var extra = (bare ? '<span class="st s-' + c.st + '">' + ST[c.st] + "</span>" : "") + (c.links || []).map(link).join("") +
+    (n > 1 ? '<button class="more" type="button" aria-expanded="false" aria-controls="' + id + '">' + g("chev") + "<span>" + n + " registros</span></button>" : "");
+  return '<li class="card"><span class="mk s-' + c.st + '">' + g(c.st) + '</span>' +
+    '<div class="t"><a href="#' + c.ref + '">' + esc(c.title) + '</a> <span class="ref">' + c.ref + "</span></div>" +
+    '<div class="meta"><span class="stack">' + who.map(av).join("") + "</span>" + '<time title="via ' + esc(c.ev[0].via) + '">' + when + "</time></div>" + (bare ? "" : fact(c)) +
+    (extra ? '<div class="extra">' + extra + "</div>" : "") +
+    '<ol class="log" id="' + id + '" hidden>' + c.ev.map(function (e) {
+      return "<li><time>" + e.t + "</time>" + av(e.who) + "<span>" + nm(e.who) + " " + esc(e.what) + " via " + esc(e.via) + "</span></li>";
+    }).join("") + "</ol></li>";
+}
+function summary(list) {
+  var n = {};
+  list.forEach(function (c) { n[c.st] = (n[c.st] || 0) + 1; });
+  return SUM_ORDER.filter(function (k) { return n[k]; }).map(function (k) { return n[k] + " " + SUM[k][n[k] > 1 ? 1 : 0]; }).join(", ");
+}
+function render() {
+  var list = visible(), by = {}, order = [];
+  list.forEach(function (c) { if (!by[c.p]) { by[c.p] = []; order.push(c.p); } by[c.p].push(c); });
+  var html = order.map(function (p) {
+    var cs = by[p], who = [];
+    cs.forEach(function (c) { people(c).forEach(function (w) { if (who.indexOf(w) < 0) who.push(w); }); });
+    return '<section class="proj" aria-labelledby="p-' + p + '"><div class="proj-h">' + pi(p, true) + '<h2 id="p-' + p + '">' + PROJECTS[p] + '</h2><span class="sum">' + summary(cs) + '</span><span class="stack">' + who.map(av).join("") + "</span></div>" +
+      '<ul class="cards">' + cs.map(cardRow).join("") + "</ul></section>";
+  }).join("");
+  if (!list.length) html = '<div class="empty">Nenhum card se moveu ' + (F.period === "day" ? "hoje" : "nesta semana") + ' com esses filtros.<br><button type="button" data-clear>Limpar filtros</button></div>';
+  document.getElementById("list").innerHTML = html;
+  document.getElementById("h1").textContent = F.period === "day" ? "Hoje" : "Semana";
+  document.getElementById("sub").textContent = (F.period === "day" ? "quarta-feira, 11 de novembro" : "9 a 11 de novembro") + (list.length ? ", " + list.length + (list.length === 1 ? " card em " : " cards em ") + order.length + (order.length === 1 ? " projeto" : " projetos") : "");
+  var some = F.p.length || F.w.length;
+  document.getElementById("filters").classList.toggle("some", !!some);
+  document.getElementById("clear").hidden = !some;
+  document.querySelectorAll("[data-fp]").forEach(function (b) { b.setAttribute("aria-pressed", F.p.indexOf(b.dataset.fp) >= 0); });
+  document.querySelectorAll("[data-fw]").forEach(function (b) { b.setAttribute("aria-pressed", F.w.indexOf(b.dataset.fw) >= 0); });
+  document.querySelectorAll("[data-period]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.period === F.period); });
+}
+function setup() {
+  document.getElementById("me").innerHTML = av(ME);
+  document.getElementById("fp").innerHTML = Object.keys(PROJECTS).map(function (p) { return '<button class="tog p" type="button" data-fp="' + p + '" aria-pressed="false">' + pi(p) + PROJECTS[p] + "</button>"; }).join("");
+  document.getElementById("fw").innerHTML = Object.keys(PEOPLE).map(function (w) { return '<button class="tog" type="button" data-fw="' + w + '" aria-pressed="false" aria-label="' + esc(PEOPLE[w]) + '">' + av(w) + "</button>"; }).join("");
+  document.getElementById("attn-n").textContent = ATTN.length;
+  document.getElementById("attn").innerHTML = ATTN.map(function (a) {
+    var lead = a.kind === "req" ? g("request", "lead req") : g("alert", "lead");
+    var why = a.kind === "req" ? av(a.who) + "<span>" + nm(a.who) + " " + esc(a.why) + "</span>"
+      : '<span class="' + (a.kind === "over" ? "over" : "stale") + '">' + esc(a.chip) + "</span>" + (a.why ? "<span>" + esc(a.why) + "</span>" : "") + av(a.who);
+    return '<li><div class="what">' + lead + pi(a.p) + '<span><a class="ttl" href="#' + a.ref + '">' + esc(a.title) + '</a> <span class="ref">' + a.ref + '</span></span></div><div class="why">' + why + "</div></li>";
+  }).join("");
+}
+function toggle(arr, v) { var i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); }
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fp) { toggle(F.p, b.dataset.fp); render(); }
+  else if (b.dataset.fw) { toggle(F.w, b.dataset.fw); render(); }
+  else if (b.dataset.period) { F.period = b.dataset.period; render(); }
+  else if (b.id === "clear" || b.hasAttribute("data-clear")) { F.p = []; F.w = []; render(); document.querySelector("[data-fp]").focus(); }
+  else if (b.classList.contains("more")) { var open = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", open); document.getElementById(b.getAttribute("aria-controls")).hidden = !open; }
+  else if (b.id === "theme") {
+    var r = document.documentElement, cur = r.dataset.theme || "sistema", next = cur === "sistema" ? "light" : cur === "light" ? "dark" : "sistema";
+    if (next === "sistema") delete r.dataset.theme; else r.dataset.theme = next;
+    b.textContent = "tema: " + (next === "light" ? "claro" : next === "dark" ? "escuro" : "sistema");
+  }
+});
+setup(); render();
+</script>
+</body>
+</html>

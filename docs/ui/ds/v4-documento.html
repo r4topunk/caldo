@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldo Documento</title>
+<style>
+/*
+ * Direction A "Documento", explored for a heavy day (60+ moments). The rule this mock tests:
+ *  1. Color means outcome, nothing else. Five families: Concluiu (green), Começou (blue),
+ *     Espera (amber), Pedido (purple), neutral gray (Registro, Novo card, Editou, Descartou).
+ *  2. Color sits in one fixed-width column, so a day reads as a vertical stripe of outcomes.
+ *  3. Two row weights: outcomes get the title in ink and up to 2 detail lines; neutral rows get
+ *     a gray tag, 1 detail line in muted text.
+ *  4. "You" is the only thing in brand blue and the only solid fill besides the alert:
+ *     Pedido → você is solid, rows that mention you carry a brand edge.
+ *  5. Every day opens with its counts in the same colors; they double as filters.
+ */
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; flex: none; }
+
+.chrome { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: color-mix(in oklab, currentColor 8%, transparent); }
+.seg button { padding: 4px 10px; border-radius: 6px; opacity: .7; }
+.seg button[aria-pressed="true"] { background: color-mix(in oklab, currentColor 14%, transparent); opacity: 1; font-weight: 600; }
+
+.ds {
+  --background:#ffffff; --foreground:#37352f; --card:#ffffff; --muted:#f7f7f5; --muted-foreground:#787774; --faint:#a5a4a0;
+  --accent:rgba(55,53,47,.05); --border:#ebebea; --input:#d9d8d4; --sidebar:#f8f8f7; --brand:#2383e2; --brand-wash:rgba(35,131,226,.07);
+  --done:#dbeddb; --done-fg:#2b6a3a; --doing:#d3e5ef; --doing-fg:#16597f; --wait:#fbecc8; --wait-fg:#7d5a00;
+  --req:#e8deee; --req-fg:#6b4589; --req-solid:#7c4fc4; --neutral:#efefed; --neutral-fg:#6b6a66;
+  --alert:#c4620f; --radius:6px;
+}
+.ds.dark {
+  --background:#191919; --foreground:#e3e2e0; --card:#202020; --muted:#222222; --muted-foreground:#9b9a97; --faint:#6f6e6b;
+  --accent:rgba(255,255,255,.045); --border:#2a2a2a; --input:#4a4a48; --sidebar:#1d1d1d; --brand:#4ea1e8; --brand-wash:rgba(78,161,232,.08);
+  --done:#1f3a29; --done-fg:#86d4a0; --doing:#1b3347; --doing-fg:#8ec6ef; --wait:#45341a; --wait-fg:#f0c46e;
+  --req:#35284a; --req-fg:#cbaaf2; --req-solid:#8d63d6; --neutral:#2a2a2a; --neutral-fg:#a3a29f;
+  --alert:#e08a3c;
+}
+.ds { background: var(--background); color: var(--foreground); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--border); font-size: 14px; line-height: 20px; }
+.frame { container-type: inline-size; }
+.app { display: grid; grid-template-columns: 232px minmax(0,1fr); }
+.mut { color: var(--muted-foreground); }
+
+/* sidebar (unchanged from A) */
+.sb { background: var(--sidebar); border-right: 1px solid var(--border); padding: 12px 8px; display: flex; flex-direction: column; gap: 1px; }
+.brandl { display: flex; align-items: center; gap: 8px; padding: 6px 8px 10px; font-weight: 600; }
+.brandl .lg { width: 22px; height: 22px; border-radius: 5px; background: var(--foreground); color: var(--background); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.nv { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: var(--radius); color: var(--muted-foreground); }
+.nv.on { background: var(--accent); color: var(--foreground); font-weight: 500; }
+.nv .n { margin-left: auto; font-size: 12px; }
+.sb .sec { font-size: 12px; color: var(--muted-foreground); padding: 14px 8px 4px; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 48px 40px 64px; }
+h1 { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.01em; }
+.sub { color: var(--muted-foreground); font-size: 13px; margin-top: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 28px; }
+.inp { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--radius); background: var(--muted); color: var(--muted-foreground); flex: 1 1 200px; max-width: 300px; }
+.inp kbd { margin-left: auto; font: 11px ui-monospace, monospace; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); }
+.fb { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: var(--radius); color: var(--muted-foreground); font-size: 13px; }
+.fb:hover { background: var(--accent); }
+.fb svg.lucide { width: 14px; height: 14px; }
+.period { margin-left: auto; display: inline-flex; padding: 2px; border-radius: var(--radius); background: var(--muted); }
+.period button { height: 28px; padding: 0 10px; border-radius: 4px; font-size: 13px; color: var(--muted-foreground); }
+.period button.on { background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); font-weight: 500; }
+
+/* filters: search + period + view, then one line of project pills and one of people pills */
+.filters { margin: 24px 0 32px; display: grid; gap: 10px; }
+.filters .bar { margin: 0; gap: 8px; }
+/* One line, two groups: what to show (search, Projeto, Pessoa) | how to show it (period, density).
+ * Every control is 32px on the same muted surface; only a set filter gets a border and the card fill. */
+.filters .bar { flex-wrap: nowrap; gap: 6px; }
+.filters .inp { max-width: none; flex: 1 1 auto; min-width: 160px; }
+.vsep { flex: none; width: 1px; height: 20px; background: var(--border); margin: 0 6px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.view button { padding: 0 8px; }
+.filters .period { margin-left: 0; }
+.view { display: inline-flex; padding: 2px; border-radius: var(--radius); background: var(--muted); }
+.view button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 4px; font-size: 13px; color: var(--muted-foreground); }
+.view button.on { background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); font-weight: 500; }
+.view svg.lucide { width: 14px; height: 14px; }
+.active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); min-height: 0; }
+.active:empty { display: none; }
+.active b { color: var(--foreground); font-weight: 600; }
+.active button { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
+.ev .pm, .ev .who b { cursor: pointer; }
+.ev .who b { font-weight: 400; }
+.ev .who b:hover, .ph b:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* multiselect dropdown (shadcn Popover + Command, "faceted filter") */
+.dd { position: relative; }
+.trg { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px 0 10px; border-radius: var(--radius); font-size: 13px; font-weight: 500; background: var(--muted); color: var(--muted-foreground); white-space: nowrap; }
+.trg:hover, .trg[aria-expanded="true"] { color: var(--foreground); }
+.trg > svg.lucide { width: 14px; height: 14px; color: var(--muted-foreground); }
+.trg.set { background: var(--card); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--input); padding-left: 6px; }
+.stk { display: inline-flex; }
+.stk .pm, .stk .av { width: 18px; height: 18px; font-size: 8.5px; }
+.trg .c { font-size: 12px; color: var(--muted-foreground); font-weight: 400; }
+.pop { position: absolute; top: 38px; left: 0; z-index: 5; width: 260px; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 12px 32px rgba(0,0,0,.14); padding: 4px; display: none; }
+.dd.open .pop, .pop.leave { display: block; }
+.pop .q { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; margin: -4px -4px 4px; border-bottom: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.pop .q svg.lucide { width: 14px; height: 14px; }
+.opt { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; border-radius: 4px; font-size: 13px; text-align: left; }
+.opt:hover { background: var(--accent); }
+.opt .ck { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--input); display: grid; place-items: center; flex: none; }
+.opt[aria-checked="true"] .ck { background: var(--foreground); color: var(--background); box-shadow: none; }
+.opt .ck svg.lucide { width: 11px; height: 11px; stroke-width: 3; display: none; }
+.opt[aria-checked="true"] .ck svg.lucide { display: block; }
+.opt .pm, .opt .av { width: 20px; height: 20px; font-size: 8.5px; }
+.opt .n { margin-left: auto; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.opt.zero { opacity: .45; }
+.pop .lab { font-size: 11px; color: var(--muted-foreground); padding: 6px 8px 2px; }
+.pop .sep { height: 1px; background: var(--border); margin: 4px -4px; }
+.pop .clr { justify-content: center; color: var(--muted-foreground); }
+
+/* ---------- motion ----------
+ * Tokens: --ease-out for everything that arrives or moves, --ease-in only for leaving, --ease-pop
+ * (small overshoot) only for confirmations (a check, a new avatar in a trigger).
+ * Durations: 120 hover/press · 180 popover, toggle · 280 layout (rows gliding) · 700 one-off draws.
+ * Layout changes (filter, grouping, density, a new event) use FLIP: rows glide to their new place,
+ * new rows rise 6px and fade in with a short stagger, removed rows fade out in place.
+ * prefers-reduced-motion: opacity only, no movement. */
+.ds { --ease-out: cubic-bezier(.22,1,.36,1); --ease-in: cubic-bezier(.4,0,1,1); --ease-pop: cubic-bezier(.34,1.56,.64,1); }
+.ev, .opt, .trg, .cnt, .lk, .fb, .nv, .view button, .period button { transition: background-color 120ms ease, color 180ms ease, box-shadow 180ms ease, transform 120ms var(--ease-out); }
+.trg:active, .cnt:active, .view button:active, .period button:active, .opt:active { transform: scale(.97); }
+.trg > svg.lucide:last-child { transition: transform 180ms var(--ease-out); }
+.trg[aria-expanded="true"] > svg.lucide:last-child { transform: rotate(180deg); }
+.pop { transform-origin: top left; }
+.pop.enter { animation: pop-in 180ms var(--ease-out); }
+.pop.leave { animation: pop-out 120ms var(--ease-in) forwards; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@keyframes pop-out { to { opacity: 0; transform: translateY(-2px) scale(.98); } }
+.pop.enter .opt { animation: fade-up 220ms var(--ease-out) backwards; }
+.pop.enter .opt:nth-child(3) { animation-delay: 20ms; } .pop.enter .opt:nth-child(4) { animation-delay: 40ms; }
+.pop.enter .opt:nth-child(5) { animation-delay: 60ms; } .pop.enter .opt:nth-child(n+6) { animation-delay: 80ms; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(3px); } }
+.ck.just { animation: ck-pop 260ms var(--ease-pop); }
+.ck.just svg path { stroke-dasharray: 24; animation: ck-draw 220ms var(--ease-out) 40ms backwards; }
+@keyframes ck-pop { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+@keyframes ck-draw { from { stroke-dashoffset: 24; } }
+.stk .si { display: inline-flex; margin-left: -4px; }
+.stk .si:first-child { margin-left: 0; }
+.stk .si > * { box-shadow: 0 0 0 2px var(--background); }
+.stk .si.just { animation: ck-pop 280ms var(--ease-pop); }
+.period, .view { position: relative; isolation: isolate; }
+.period button, .view button { position: relative; z-index: 1; }
+.period button.on, .view button.on { background: none !important; box-shadow: none !important; }
+.thumb { position: absolute; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 4px; background: var(--card); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0,0,0,.06); z-index: 0; }
+.thumb.ready { transition: left 280ms var(--ease-out), width 280ms var(--ease-out); }
+.intro .seen::after { transform-origin: left; animation: draw 900ms var(--ease-out) 350ms backwards; }
+.intro .seen { animation: fade-in 400ms ease 300ms backwards; }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes fade-in { from { opacity: 0; } }
+[data-num] { display: inline-block; }
+#feed { position: relative; }
+.ghost { position: absolute; pointer-events: none; margin: 0; z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .ds *, .ds *::before, .ds *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* day header + summary */
+.day { margin-bottom: 36px; }
+.dh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.dh h2 { font-size: 20px; line-height: 28px; font-weight: 650; }
+.dh span { font-size: 13px; color: var(--muted-foreground); }
+.sum { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.cnt { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: var(--radius); font-size: 13px; font-weight: 500; }
+.cnt b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cnt svg.lucide { width: 14px; height: 14px; }
+.cnt:hover { filter: brightness(.97); }
+
+/* tag = the one place color lives; fixed width so the color forms a column */
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.tag svg.lucide { width: 13px; height: 13px; stroke-width: 2.25; }
+.done { background: var(--done); color: var(--done-fg); }
+.doing { background: var(--doing); color: var(--doing-fg); }
+.wait { background: var(--wait); color: var(--wait-fg); }
+.req { background: var(--req); color: var(--req-fg); }
+.req.me { background: var(--req-solid); color: #fff; }
+.neutral, .disc { background: transparent; color: var(--neutral-fg); font-weight: 500; }
+.cnt.neutral { background: var(--neutral); }
+.alert { background: var(--alert); color: #fff; }
+
+/* rows */
+.list { list-style: none; }
+/* Comfortable: the left column carries the meta in two lines (outcome tag, then person and time), so it
+ * fills the height the detail and the links take on the right instead of leaving a white block. */
+.ev { position: relative; display: grid; grid-template-columns: 156px minmax(0,1fr); column-gap: 16px; padding: 10px 10px; border-radius: var(--radius); }
+.meta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.pw { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; font-size: 12px; line-height: 19px; color: var(--muted-foreground); cursor: pointer; padding-left: 1px; }
+.pw .av { width: 18px; height: 18px; font-size: 8px; flex: none; }
+.pw .nm { color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pw:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.pw time { flex: none; }
+.pw time::before { content: "·"; margin-right: 6px; color: var(--faint); }
+.ev .ln .who { display: none; }
+.ev .ln .who:has(em) { display: inline; }
+.ev .ln .who:has(em) b, .ev .ln .who:has(em) i { display: none; }
+.ev:hover { background: var(--accent); }
+.ev + .ev { box-shadow: 0 -1px 0 var(--border); }
+.ev:hover, .ev:hover + .ev { box-shadow: none; }
+.ev time { font-variant-numeric: tabular-nums; }
+.ev .bd { min-width: 0; }
+.ln { display: flex; align-items: center; gap: 6px; min-width: 0; line-height: 22px; }
+.ln .tt { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ln .who { color: var(--muted-foreground); white-space: nowrap; flex: none; }
+.ln .who em { font-style: normal; }
+.det { color: var(--muted-foreground); font-size: 13px; line-height: 19px; margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.links { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.lk { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: var(--radius); font-size: 12px; box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); }
+.lk svg.lucide { width: 13px; height: 13px; color: var(--muted-foreground); }
+.lk span { color: var(--muted-foreground); }
+.at { color: var(--muted-foreground); font-weight: 500; }
+.at.me { color: var(--brand); font-weight: 600; }
+
+/* weight tiers */
+.ev.lo .ln .tt { font-weight: 500; }
+.ev.lo .det { -webkit-line-clamp: 1; color: var(--faint); }
+.ev.disc-row .ln .tt { text-decoration: line-through; text-decoration-color: var(--faint); color: var(--muted-foreground); }
+/* you */
+.ev.you { background: var(--brand-wash); }
+.ev.you::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--brand); }
+.ev.unseen time { color: var(--foreground); font-weight: 600; }
+.ev.unseen .pw time::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); margin-left: 6px; vertical-align: 1px; }
+.seen { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--brand); padding: 6px 0 6px 50px; font-weight: 500; }
+.seen::after { content: ""; flex: 1; height: 1px; background: color-mix(in oklab, var(--brand) 45%, transparent); }
+
+/* marks */
+.av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 9.5px; font-weight: 600; color: #fff; }
+.pm { width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: none; background: var(--foreground); color: var(--background); }
+
+/* by project */
+.pg { margin-bottom: 14px; }
+.ph { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; }
+.ph .pm { width: 22px; height: 22px; font-size: 12px; border-radius: 5px; }
+.ph b { font-size: 15px; font-weight: 650; }
+.ph .mini { display: flex; gap: 10px; margin-left: 6px; font-size: 12px; font-weight: 600; }
+.ph .mini span { display: inline-flex; align-items: center; gap: 3px; background: none; }
+.ph .mini svg.lucide { width: 12px; height: 12px; stroke-width: 2.5; }
+.ph .people { margin-left: auto; display: flex; }
+.ph .people .av { width: 20px; height: 20px; margin-left: -5px; box-shadow: 0 0 0 2px var(--background); font-size: 8.5px; }
+[data-group="project"] .ln .pm { display: none; }
+
+/* compact: one line per moment */
+[data-density="compact"] .ev { padding: 5px 10px; grid-template-columns: 236px minmax(0,1fr); }
+[data-density="compact"] .meta { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 10px; }
+[data-density="compact"] .pw { width: 96px; flex: none; }
+[data-density="compact"] .pw .nm { display: none; }
+[data-density="compact"] .pw { flex-direction: row-reverse; justify-content: flex-end; gap: 10px; }
+[data-density="compact"] .pw time::before { content: none; }
+[data-density="compact"] .ev .ln .who { display: inline; }
+[data-density="compact"] .ev .ln .who b, [data-density="compact"] .ev .ln .who i { display: inline; }
+[data-density="compact"] .ev .bd { display: flex; gap: 10px; align-items: center; min-width: 0; }
+[data-density="compact"] .ln { flex: 0 1 auto; max-width: 60%; }
+[data-density="compact"] .det { -webkit-line-clamp: 1; margin: 0; flex: 1 1 0; min-width: 0; line-height: 22px; }
+[data-density="compact"] .links { margin: 0 0 0 auto; flex: none; }
+[data-density="compact"] .links .lk:nth-child(n+2) { display: none; }
+
+@container (max-width: 900px) {
+  .app { grid-template-columns: 52px minmax(0,1fr); }
+  .sb .lbl, .sb .sec, .sb .n, .brandl span { display: none; }
+  .nv { justify-content: center; padding: 0; }
+  .wrap { padding: 28px 18px 40px; }
+  h1 { font-size: 26px; line-height: 32px; }
+  .ev, [data-density="compact"] .ev { grid-template-columns: minmax(0,1fr); }
+  .meta { flex-direction: row; align-items: center; gap: 10px; }
+  .ev .bd { margin-top: 6px; }
+  [data-density="compact"] .ev .bd { display: block; }
+  [data-density="compact"] .ln { max-width: none; }
+  [data-density="compact"] .links { display: none; }
+  .period { margin-left: 0; }
+  .filters .bar { flex-wrap: wrap; }
+  .filters .inp { flex-basis: 100%; }
+  .vsep { margin-left: auto; }
+}
+</style>
+</head>
+<body>
+<div class="chrome">
+  <div class="seg" id="group"><button data-v="time" aria-pressed="true">Linha do tempo</button><button data-v="project">Por projeto</button></div>
+  <div class="seg"><button id="sim">+ Simular evento novo</button></div>
+  <div class="seg" id="theme"><button data-v="auto" aria-pressed="true">Sistema</button><button data-v="light">Claro</button><button data-v="dark">Escuro</button></div>
+</div>
+<div class="frame">
+<div class="ds" id="ds" data-group="time" data-density="comfy">
+  <div class="app">
+    <aside class="sb">
+      <div class="brandl"><span class="lg">C</span><span>Caldo</span></div>
+      <a class="nv on" href="#"><i data-lucide="activity"></i><span class="lbl">Atividade</span></a>
+      <a class="nv" href="#"><i data-lucide="bot"></i><span class="lbl">Agentes</span></a>
+      <a class="nv" href="#"><i data-lucide="settings-2"></i><span class="lbl">Administração</span></a>
+      <div class="sec">Projetos</div>
+      <a class="nv" href="#"><span class="pm">K</span><span class="lbl">Kite</span><span class="n">16</span></a>
+      <a class="nv" href="#"><span class="pm">S</span><span class="lbl">Sage</span><span class="n">32</span></a>
+      <a class="nv" href="#"><span class="pm">C</span><span class="lbl">Caldo</span><span class="n">5</span></a>
+    </aside>
+    <main>
+      <div class="wrap">
+        <h1>Atividade</h1>
+        <p class="sub">O que aconteceu nos projetos que você lê</p>
+        <div class="filters">
+          <div class="bar">
+            <div class="inp"><i data-lucide="search"></i><span>Buscar card, ref, #PR</span><kbd>/</kbd></div>
+            <div class="dd" id="ddp"></div>
+            <div class="dd" id="ddw"></div>
+            <span class="vsep" aria-hidden="true"></span>
+            <div class="period"><button>Hoje</button><button class="on">7 dias</button><button>30 dias</button></div>
+            <div class="view" id="view" role="group" aria-label="Exibição">
+              <button data-v="comfy" class="on" title="Confortável"><i data-lucide="rows-2"></i><span class="vh">Confortável</span></button>
+              <button data-v="compact" title="Compacta"><i data-lucide="rows-4"></i><span class="vh">Compacta</span></button>
+            </div>
+          </div>
+          <div class="active" id="active"></div>
+        </div>
+        <div id="feed"></div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+const ME = "ralfdev";
+const PROJ = { K: "Kite", S: "Sage", C: "Caldo" };
+const PEOPLE = { Ana: ["AN", "#8a6f5a"], Bruno: ["BR", "#4f6b8a"], Carla: ["CA", "#5d7a55"], Vito: ["VL", "#7a5a86"], você: ["R", "var(--brand)"] };
+const KIND = {
+  done: { cls: "done", icon: "check", label: "Concluiu", plural: "concluídos" },
+  doing: { cls: "doing", icon: "play", label: "Começou", plural: "começaram" },
+  wait: { cls: "wait", icon: "pause", label: "Em espera", plural: "em espera" },
+  req: { cls: "req", icon: "inbox", label: "Pedido", plural: "pedidos" },
+  upd: { cls: "neutral", icon: "message-square-text", label: "Registro", lo: 1 },
+  new: { cls: "neutral", icon: "plus", label: "Novo card", lo: 1 },
+  edit: { cls: "neutral", icon: "file-pen-line", label: "Editou", lo: 1 },
+  disc: { cls: "disc", icon: "circle-slash", label: "Descartou", lo: 1 },
+};
+const PR = (repo, n) => ["git-pull-request", repo, "#" + n];
+const ISS = (repo, n) => ["circle-dot", repo, "#" + n];
+const today = [
+  { t: "20:15", p: "K", who: "Ana", k: "done", title: "Repetir leitura de configurações", det: "PR #717: uma falha ao ler as configurações agora é repetida, e o backend avisa a UI quando o firmware muda a moeda ativa. Isso cobre também a corrida em que a UI lia as configurações antes do backend aplicar as flags.", lk: [PR("kite-app", 717)], u: 1 },
+  { t: "19:56", p: "K", who: "Ana", k: "done", title: "Proteger histórico de swaps", det: "PR #716: uma linha corrompida no swap_history não esvazia mais o histórico nem a lista de pendentes do tracker. Com testes. @bruno", lk: [PR("kite-app", 716)], u: 1 },
+  { t: "19:56", p: "K", who: "Ana", k: "done", title: "Limitar accountIndex no tx/build", det: "PR #715: contas a partir de 2^31 são recusadas em todas as entradas (tx/build, Zcash shielded) e nos construtores de caminho.", lk: [PR("kite-app", 715)], u: 1 },
+  { t: "19:46", p: "K", who: "Bruno", k: "req", to: "Vito", title: "Corrigir WebUSB travado", det: "@skyler Card aberto a partir do teste do KITE-147: o WebUSB trava depois de um timeout e só volta reiniciando o Vault.", u: 1 },
+  { t: "19:46", p: "K", who: "Bruno", k: "req", to: "Vito", title: "Incluir SignOperations no release", det: "@skyler SignOperations não está no 7.16.0 oficial nem no 7.17.0-rc2.", u: 1 },
+  { t: "19:46", p: "K", who: "Bruno", k: "done", title: "Testar PR #712 na Kite", det: "@skyler #712 testado numa Kite real (firmware 7.17.0-dev): all-operations.js deu 34/34.", lk: [PR("kite-app", 712)], u: 1 },
+  { t: "19:35", p: "S", who: "Carla", k: "edit", phrase: "mudou a definição", title: "Investigar atualização do SDK", det: "Estudo inicial: a única barreira no iOS é a versão do SDK. A escolha do caminho depende de ter acesso a um Mac.", u: 1 },
+  { t: "18:20", p: "S", who: "Carla", k: "doing", title: "Investigar atualização do SDK", det: "@skyler Antes de decidir o caminho: se a opção for subir o SDK de 54 para 58, isso afeta o build Android que você está fazendo.", u: 1 },
+  { t: "18:19", p: "K", who: "Ana", k: "doing", title: "Limitar accountIndex no tx/build", det: "Pronto quando nenhuma entrada aceita um número de conta que estoure o caminho hardened (2^31 ou mais); com testes, em PR.", u: 1 },
+  { t: "18:13", p: "K", who: "Ana", k: "done", title: "Aceitar histórico parcial (TRON 429)", det: "Corrigido na PR #714. As chains já atualizam separadas; os problemas reais eram a chain com erro ser tentada de novo na hora e o replay ficar travado.", lk: [PR("kite-app", 714)], u: 1 },
+  { t: "18:04", p: "S", who: "Carla", k: "new", title: "Acelerar início dos vídeos", det: "", u: 1 },
+  { t: "18:04", p: "S", who: "Carla", k: "disc", title: "Promover iOS no Instagram", det: "@ralfdev Descartado como duplicado do SAGE-37 (mesma campanha paga no Instagram).", u: 1 },
+  { t: "18:04", p: "S", who: "Carla", k: "upd", title: "Testar campanha paga Instagram", det: "@skyler Este card absorveu o SAGE-7: foco em instalações do app iOS, prazo de 14/12/2026, decidir orçamento antes de gastar.", u: 1 },
+  { t: "18:04", p: "S", who: "Carla", k: "upd", title: "Automatizar WhatsApp Sage", det: "Issue #106 no mobileapp: vincular o WhatsApp pelo app, o lado mobile deste bot.", lk: [ISS("mobileapp", 106)], u: 1 },
+  { t: "18:04", p: "S", who: "Carla", k: "upd", title: "Atualizar iOS na App Store", det: "A issue #57 (prints de iPhone e iPad e notas de versão) faz parte desta publicação.", lk: [ISS("mobileapp", 57)], u: 1 },
+  { t: "18:04", p: "S", who: "Carla", k: "new", title: "Reduzir vídeo do login", det: "", u: 1 },
+  { t: "17:34", p: "K", who: "Vito", k: "req", to: "você", title: "Configurar portal da Kite", det: "", u: 1 },
+  { t: "17:34", p: "C", who: "Vito", k: "req", to: "você", title: "Fazer onboarding no Caldo", det: "", u: 1 },
+  { seen: 1 },
+  { t: "17:12", p: "K", who: "Ana", k: "doing", title: "Aceitar histórico parcial (TRON 429)", det: "Pronto quando uma chain com erro ou 429 no histórico não derruba a atualização das outras." },
+  { t: "16:40", p: "S", who: "Vito", k: "wait", title: "Publicar build Android", det: "Esperando a Carla decidir a versão do SDK · revê em 21/11" },
+];
+const yesterday = [
+  { t: "21:02", p: "C", who: "você", k: "done", title: "Agrupar feed em momentos", det: "Rajadas de 30 eventos viram poucas linhas; a importação fica de fora.", lk: [PR("caldo", 41)] },
+  { t: "19:10", p: "K", who: "Bruno", k: "done", title: "Testar PR #709 na Kite", det: "34/34 em firmware 7.16.0.", lk: [PR("kite-app", 709)] },
+  { t: "15:22", p: "S", who: "Carla", k: "upd", title: "Atualizar iOS na App Store", det: "Prints novos enviados, falta a nota de versão." },
+  { t: "11:05", p: "K", who: "Ana", k: "wait", title: "Publicar release 7.9", det: "Esperando a loja aprovar · revê em 22/11" },
+  { t: "10:31", p: "S", who: "Vito", k: "edit", phrase: "mudou o prazo", title: "Organizar campeonato SP", det: "Prazo para 06/12." },
+];
+
+const esc = s => s.replace(/@(\w+)/g, (m, h) => `<span class="at${h === ME ? " me" : ""}">@${h}</span>`);
+const av = w => `<span class="av" style="background:${PEOPLE[w][1]}">${PEOPLE[w][0]}</span>`;
+const tag = r => { const K = KIND[r.k]; const me = r.k === "req" && r.to === "você";
+  return `<span class="tag ${K.cls}${me ? " me" : ""}"><i data-lucide="${K.icon}"></i>${K.label}${r.to ? ` → ${r.to}` : ""}</span>`; };
+const isYou = r => (r.k === "req" && r.to === "você") || /@ralfdev/.test(r.det || "");
+const row = r => {
+  const K = KIND[r.k];
+  return `<li data-key="${r.t}|${r.title}|${r.k}" class="ev${K.lo ? " lo" : ""}${r.k === "disc" ? " disc-row" : ""}${isYou(r) ? " you" : ""}${r.u ? " unseen" : ""}">
+    <div class="meta">${tag(r)}<span class="pw" data-w="${r.who}">${av(r.who)}<span class="nm">${r.who}</span><time>${r.t}</time></span></div>
+    <div class="bd">
+      <div class="ln"><span class="pm" data-p="${r.p}" title="Filtrar ${PROJ[r.p]}">${r.p}</span><a class="tt" href="#">${r.title}</a><span class="who">· <b data-w="${r.who}" title="Filtrar ${r.who}">${r.who}</b>${r.phrase ? ` <em>${r.phrase}</em>` : ""}</span></div>
+      ${r.det ? `<div class="det">${esc(r.det)}</div>` : ""}
+      ${r.lk ? `<div class="links">${r.lk.map(l => `<a class="lk" href="#"><i data-lucide="${l[0]}"></i>${l[1]} <span>${l[2]}</span></a>`).join("")}</div>` : ""}
+    </div></li>`;
+};
+function summary(rows, dk) {
+  const ev = rows.filter(r => !r.seen), c = k => ev.filter(r => r.k === k).length;
+  const mine = ev.filter(r => r.k === "req" && r.to === "você").length;
+  const out = [];
+  for (const k of ["done", "doing", "wait", "req"]) { const n = c(k); if (!n) continue;
+    out.push(`<button class="cnt ${KIND[k].cls}"><i data-lucide="${KIND[k].icon}"></i><b data-num="${dk}-${k}">${n}</b>${KIND[k].plural}${k === "req" && mine ? ` · ${mine} para você` : ""}</button>`); }
+  const rest = ev.filter(r => KIND[r.k].lo).length;
+  if (rest) out.push(`<button class="cnt neutral"><i data-lucide="message-square-text"></i><b data-num="${dk}-rest">${rest}</b>registros e edições</button>`);
+  return `<div class="sum" data-key="sum-${dk}">${out.join("")}</div>`;
+}
+function byTime(rows) { return `<ul class="list">${rows.map(r => r.seen ? `</ul><div class="seen" data-key="seen">Visto até aqui</div><ul class="list">` : row(r)).join("")}</ul>`; }
+function byProject(rows) {
+  const ev = rows.filter(r => !r.seen), order = [];
+  ev.forEach(r => { if (!order.includes(r.p)) order.push(r.p); });
+  return order.map(p => { const rs = ev.filter(r => r.p === p);
+    const mini = ["done", "doing", "wait", "req"].map(k => { const n = rs.filter(r => r.k === k).length;
+      return n ? `<span style="color:var(--${KIND[k].cls}-fg)"><i data-lucide="${KIND[k].icon}"></i>${n}</span>` : ""; }).join("");
+    const ppl = [...new Set(rs.map(r => r.who))];
+    return `<section class="pg"><div class="ph" data-key="ph-${rs[0].t}-${p}"><span class="pm">${p}</span><b data-p="${p}">${PROJ[p]}</b><span class="mini">${mini}</span><span class="people">${ppl.map(av).join("")}</span></div><ul class="list">${rs.map(row).join("")}</ul></section>`;
+  }).join("");
+}
+const ds = document.getElementById("ds");
+const fP = new Set(), fW = new Set();
+const pass = (r, skip) => r.seen || ((skip === "p" || !fP.size || fP.has(r.p)) && (skip === "w" || !fW.size || fW.has(r.who)));
+const all = () => [...today, ...yesterday].filter(r => !r.seen);
+let openDD = null, entering = null, lastToggled = null;
+const ddOrder = {};
+function dd(id, kind, label, icon, items, set, mark, name, count) {
+  const sel = items.filter(k => set.has(k));
+  // While a list is open its order is frozen, so a checked item never jumps under the pointer.
+  if (openDD !== id) delete ddOrder[id];
+  else if (!ddOrder[id]) ddOrder[id] = { first: sel, rest: items.filter(k => !set.has(k)) };
+  const ord = ddOrder[id] || { first: sel, rest: items.filter(k => !set.has(k)) };
+  const trig = `<button class="trg${sel.length ? " set" : ""}" data-dd="${id}" aria-expanded="${openDD === id && entering !== id}">` +
+    (sel.length ? `<span class="stk">${sel.slice(0, 3).map(k => `<span class="si${k === lastToggled ? " just" : ""}">${mark(k)}</span>`).join("")}</span>${sel.length === 1 ? name(sel[0]) : `${label} <span class="c">${sel.length}</span>`}`
+                : `<i data-lucide="${icon}"></i>${label}`) + `<i data-lucide="chevron-down"></i></button>`;
+  const opt = k => `<button class="opt${count(k) ? "" : " zero"}" role="menuitemcheckbox" aria-checked="${set.has(k)}" data-${kind}="${k}"><span class="ck${k === lastToggled ? " just" : ""}"><i data-lucide="check"></i></span>${mark(k)}${name(k)}<span class="n">${count(k)}</span></button>`;
+  const pop = `<div class="pop${entering === id ? " enter" : ""}" role="menu"><div class="q"><i data-lucide="search"></i>Buscar ${label.toLowerCase()}</div>` +
+    (ord.first.length ? `<div class="lab">Selecionados</div>${ord.first.map(opt).join("")}<div class="sep"></div>` : "") +
+    ord.rest.map(opt).join("") +
+    (sel.length ? `<div class="sep"></div><button class="opt clr" data-clear-${kind}>Limpar ${label.toLowerCase()}</button>` : "") + `</div>`;
+  const el = document.getElementById(id); el.innerHTML = trig + pop; el.classList.toggle("open", openDD === id);
+}
+function pills() {
+  const ev = all();
+  const pc = k => ev.filter(r => pass(r, "p") && r.p === k).length;
+  const wc = w => ev.filter(r => pass(r, "w") && r.who === w).length;
+  const projects = Object.keys(PROJ).sort((a, b) => pc(b) - pc(a));
+  const others = ["Yan", "Fontes", "Zima", "Bit", "Charles"];
+  others.forEach(w => PEOPLE[w] ||= [w.slice(0, 2).toUpperCase(), "#6f6e6b"]);
+  const people = ["você", ...Object.keys(PEOPLE).filter(w => w !== "você").sort((a, b) => wc(b) - wc(a))];
+  dd("ddp", "p", "Projeto", "folder", projects, fP, k => `<span class="pm">${k}</span>`, k => PROJ[k], pc);
+  dd("ddw", "w", "Pessoa", "users", people, fW, av, w => w, wc);
+  const shown = ev.filter(r => pass(r)).length;
+  const names = [...[...fP].map(k => PROJ[k]), ...fW];
+  document.getElementById("active").innerHTML = names.length ? `<span><b data-num="shown">${shown}</b> de ${ev.length} momentos · ${names.join(", ")}</span><button data-clear>Limpar</button>` : "";
+}
+function day(label, sub, rows) {
+  const rs = rows.filter(r => pass(r));
+  const n = rs.filter(r => !r.seen).length;
+  if (!n) return "";
+  const g = ds.dataset.group === "project" ? byProject : byTime;
+  return `<section class="day"><div class="dh" data-key="dh-${label}"><h2>${label}</h2><span>${sub} · <b data-num="n-${label}" style="font-weight:400">${n}</b> ${n === 1 ? "momento" : "momentos"}</span></div>${summary(rs, label)}${g(rs)}</section>`;
+}
+const EASE = "cubic-bezier(.22,1,.36,1)";
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// FLIP: measure, mutate, then play every keyed element from where it was to where it is.
+function flip(mutate, { fresh } = {}) {
+  const feed = document.getElementById("feed");
+  const keyed = () => [...feed.querySelectorAll("[data-key]")];
+  const fr0 = feed.getBoundingClientRect();
+  const before = new Map(keyed().map(el => [el.dataset.key, { r: el.getBoundingClientRect(), el }]));
+  const nums = new Map([...ds.querySelectorAll("[data-num]")].map(el => [el.dataset.num, +el.textContent]));
+  mutate();
+  const rm = reduced(); let i = 0; const seen = new Set();
+  for (const el of keyed()) {
+    const k = el.dataset.key; seen.add(k); const b = before.get(k); const a = el.getBoundingClientRect();
+    if (k === fresh) {
+      el.animate([{ opacity: 0, transform: rm ? "none" : "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: EASE });
+      el.animate([{ backgroundColor: "var(--brand-wash)", boxShadow: "inset 2px 0 0 var(--brand)" }, { backgroundColor: "var(--brand-wash)", boxShadow: "inset 2px 0 0 var(--brand)", offset: .6 }, { backgroundColor: "transparent", boxShadow: "inset 2px 0 0 transparent" }], { duration: 2400, easing: "ease" });
+    } else if (b) {
+      const dx = b.r.left - a.left, dy = b.r.top - a.top;
+      if (!rm && (Math.abs(dy) > .5 || Math.abs(dx) > .5)) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 280, easing: EASE });
+    } else {
+      el.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+        { duration: rm ? 120 : 320, easing: EASE, delay: Math.min(i++ * 14, 220), fill: "backwards" });
+    }
+  }
+  // Leaving rows: a ghost fades out where the row was, while the others close the gap.
+  for (const [k, { r, el }] of before) {
+    if (seen.has(k)) continue;
+    const g = el.cloneNode(true); g.classList.add("ghost");
+    Object.assign(g.style, { top: r.top - fr0.top + "px", left: r.left - fr0.left + "px", width: r.width + "px" });
+    feed.appendChild(g);
+    g.animate([{ opacity: 1 }, { opacity: 0, transform: rm ? "none" : "scale(.985)" }], { duration: 160, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = () => g.remove();
+  }
+  // Numbers that changed tick in from the direction they moved.
+  for (const el of ds.querySelectorAll("[data-num]")) {
+    const was = nums.get(el.dataset.num), now = +el.textContent;
+    if (was === undefined || was === now || rm) continue;
+    const d = now > was ? 1 : -1;
+    el.animate([{ transform: `translateY(${d * 6}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: EASE });
+  }
+}
+function feedHtml() {
+  return day("Hoje", "quinta, 19/11", today) + day("Ontem", "quarta, 18/11", yesterday)
+    || `<p class="mut" data-key="empty">Nada com esses filtros em 7 dias.</p>`;
+}
+function paint() { pills(); document.getElementById("feed").innerHTML = feedHtml(); window.lucide && lucide.createIcons(); }
+function render(opts) { flip(paint, opts); entering = null; lastToggled = null; }
+function thumb(box) {
+  let t = box.querySelector(".thumb"); const on = box.querySelector("button.on");
+  if (!t) { t = document.createElement("span"); t.className = "thumb"; box.prepend(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("ready"))); }
+  t.style.left = on.offsetLeft + "px"; t.style.width = on.offsetWidth + "px";
+}
+function segmented(box, fn) {
+  box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); thumb(box); fn && fn(b.dataset.v); });
+  thumb(box);
+}
+function openList(id) {
+  entering = id; openDD = id; render();
+  requestAnimationFrame(() => document.querySelector(`#${id} .trg`)?.setAttribute("aria-expanded", "true"));
+}
+function closeList(then) {
+  const pop = openDD && document.querySelector(`#${openDD} .pop`);
+  const trg = openDD && document.querySelector(`#${openDD} .trg`);
+  openDD = null; trg?.setAttribute("aria-expanded", "false");
+  if (!pop || reduced()) { render(); then && then(); return; }
+  pop.classList.remove("enter"); pop.classList.add("leave");
+  pop.addEventListener("animationend", () => { render(); then && then(); }, { once: true });
+}
+const toggle = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); lastToggled = v; render(); };
+document.addEventListener("click", e => {
+  if (e.target.closest("#sim")) return;
+  const d = e.target.closest("[data-dd]");
+  if (d) { const id = d.dataset.dd; if (openDD === id) closeList(); else if (openDD) closeList(() => openList(id)); else openList(id); return; }
+  const inPop = e.target.closest(".pop");
+  const t = e.target.closest("[data-p],[data-w],[data-clear],[data-clear-p],[data-clear-w]");
+  if (!inPop && openDD) { closeList(); return; }
+  if (!t || !ds.contains(t)) return;
+  if (t.hasAttribute("data-clear-p")) { fP.clear(); render(); return; }
+  if (t.hasAttribute("data-clear-w")) { fW.clear(); render(); return; }
+  if (t.dataset.clear !== undefined) { fP.clear(); fW.clear(); render(); return; }
+  if (t.dataset.p) toggle(fP, t.dataset.p); else toggle(fW, t.dataset.w);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && openDD) closeList(); });
+segmented(document.querySelector(".period"));
+segmented(document.getElementById("view"), v => flip(() => { ds.dataset.density = v; }));
+const incoming = [
+  { t: "20:31", p: "S", who: "Carla", k: "done", title: "Reduzir vídeo do login", det: "O vídeo do login caiu de 9 MB para 2 MB e começa em 0,4 s.", lk: [PR("mobileapp", 112)], u: 1 },
+  { t: "20:34", p: "K", who: "Vito", k: "req", to: "você", title: "Revisar copy do release 7.17", det: "", u: 1 },
+  { t: "20:40", p: "K", who: "Ana", k: "doing", title: "Reconectar WebUSB após timeout", det: "Pronto quando o Vault volta sozinho depois de um timeout, sem reiniciar.", u: 1 },
+];
+document.getElementById("sim").onclick = () => {
+  const r = incoming.shift(); if (!r) return;
+  today.unshift(r); render({ fresh: `${r.t}|${r.title}|${r.k}` });
+  if (!incoming.length) document.getElementById("sim").disabled = true;
+};
+let theme = "auto"; const mq = matchMedia("(prefers-color-scheme: dark)");
+const applyTheme = () => ds.classList.toggle("dark", theme === "dark" || (theme === "auto" && mq.matches));
+mq.addEventListener("change", applyTheme);
+function seg(id, fn) { const el = document.getElementById(id); el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v); }; }
+seg("group", v => { flip(() => { ds.dataset.group = v; paint(); }); });
+seg("theme", v => { theme = v; applyTheme(); });
+const q = new URLSearchParams(location.search);
+if (q.get("group")) ds.dataset.group = q.get("group");
+if (q.get("density")) ds.dataset.density = q.get("density");
+if (q.get("theme")) theme = q.get("theme");
+if (q.get("p")) fP.add(q.get("p")); if (q.get("w")) fW.add(q.get("w"));
+applyTheme();
+ds.classList.add("intro"); render(); setTimeout(() => ds.classList.remove("intro"), 1600);
+</script>
+</body>
+</html>

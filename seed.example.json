@@ -1,0 +1,8 @@
+{
+  "organization": { "slug": "acme", "name": "Acme", "timezone": "UTC" },
+  "admin": { "handle": "your-github-login", "displayName": "Your Name" },
+  "projects": [
+    { "slug": "ACME", "name": "Acme" },
+    { "slug": "WEB", "name": "Website" }
+  ]
+}

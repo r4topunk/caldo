@@ -1,0 +1,3 @@
+ALTER TABLE "project" ADD COLUMN "personal_owner_id" uuid;--> statement-breakpoint
+ALTER TABLE "project" ADD CONSTRAINT "project_personal_owner_id_user_id_fk" FOREIGN KEY ("personal_owner_id") REFERENCES "public"."user"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "project" ADD CONSTRAINT "project_org_personal_owner_unique" UNIQUE("organization_id","personal_owner_id");

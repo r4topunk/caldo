@@ -1,0 +1,1 @@
+ALTER TABLE "org_member" ADD COLUMN "activity_seen_at" timestamp with time zone;

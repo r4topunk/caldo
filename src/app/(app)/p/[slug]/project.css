@@ -1,0 +1,32 @@
+/* Projeto screen (/p/[slug]) additions to caldo.css. Semantic tokens only. */
+.prj-more a,
+a.prj-link { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; border-radius: 2px; }
+.stat .seg.prj-seg { margin-left: 0; }
+.cards.prj-feed { margin-top: 16px; }
+/* workstream ("frente") filter: the segmented control, wrapping on narrow screens */
+.seg.prj-ws { margin: 16px 0 0; flex-wrap: wrap; max-width: 100%; }
+.seg.prj-ws b { font-weight: 400; color: var(--muted-foreground); margin-left: 2px; }
+/* objectives ("Objetivos · dezembro") above the tabs: reference counts, no progress bar */
+.prj-obj { margin-top: 20px; }
+.prj-obj-l { list-style: none; margin: 0; padding: 0; }
+.prj-obj-i { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 14px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 14px; }
+.prj-obj-i:first-child { border-top: 0; }
+.prj-obj-i .t { min-width: 0; font-weight: 500; }
+.prj-obj-i .ref, .prj-obj-c .ref { font: 12.5px var(--font-mono); color: var(--muted-foreground); }
+.prj-obj-i a.ref { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; border-radius: 2px; }
+.prj-obj-i a.ref:hover, .prj-obj-i a.ref[aria-pressed="true"] { color: var(--foreground); text-decoration-color: currentColor; }
+.prj-obj-i .who-l { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.prj-obj-i .meta { display: inline-flex; gap: 8px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
+.prj-obj-i .fact { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.prj-obj-none a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; border-radius: 2px; }
+.prj-obj-none a[aria-pressed="true"] { font-weight: 600; }
+.prj-obj-none b { font-weight: 600; }
+.prj-obj-c { margin-top: 24px; }
+.prj-obj-c .grp-h { flex-wrap: wrap; }
+.prj-obj-note { margin: 0; font-size: 14px; }
+.prj-obj-by { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.prj-obj-c .cards { margin-top: 12px; }
+@media (max-width: 640px) {
+  .prj-obj-i { grid-template-columns: minmax(0, 1fr); }
+  .prj-obj-i .meta { white-space: normal; flex-wrap: wrap; }
+}

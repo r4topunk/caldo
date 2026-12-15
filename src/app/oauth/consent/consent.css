@@ -1,0 +1,13 @@
+/* MCP OAuth consent page: one narrow panel on the page background (semantic tokens only). */
+.consent { flex: 1 0 auto; width: 100%; max-width: 560px; margin: 0 auto; padding: 48px 16px 64px; background: var(--background); }
+.consent .brand { padding: 0 2px 16px; }
+.consent .panel h1 { margin: 0 0 8px; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.consent .panel > p { margin: 0 0 14px; }
+.consent .kv { margin: 4px 0 12px; }
+.consent .kv .mut { font-size: 13px; }
+.consent .note.warn { color: var(--alert-ink); }
+.consent .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.consent .nick { display: grid; gap: 6px; margin-top: 4px; font-size: 14px; font-weight: 600; }
+.consent .nick input { height: 34px; padding: 0 10px; border-radius: var(--radius-md); background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--input); font: inherit; font-weight: 400; }
+.consent .nick input:focus { outline: none; box-shadow: 0 0 0 2px var(--brand); }
+.consent .nick .mut { font-size: 13px; font-weight: 400; }

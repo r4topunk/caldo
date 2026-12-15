@@ -1,0 +1,14 @@
+/* Agentes screen additions on top of caldo.css (semantic tokens only). */
+.agents .panel + .panel { margin-top: 8px; }
+.agents .token-new .filt { margin-top: 0; }
+.agents .token-new .note:first-child { margin-top: 0; }
+.agents .token-secret { display: grid; gap: 8px; margin-top: 12px; }
+.agents .token-secret .note { margin-top: 0; }
+.agents .token-secret .url span { white-space: pre-wrap; }
+.agents .steps .note { margin-top: 6px; }
+/* Rename a connection: the form opens under the row. */
+.agents .conn .rename summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.agents .conn .rename summary::-webkit-details-marker { display: none; }
+.agents .conn .rename[open] { flex-basis: 100%; }
+.agents .conn .rename .filt { margin-top: 8px; }
+.agents .conn .end { flex-wrap: wrap; justify-content: flex-end; }

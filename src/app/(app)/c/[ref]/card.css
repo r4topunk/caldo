@@ -1,0 +1,17 @@
+/*
+ * Card page only (app-v3.html "Card"): the two-column layout on top of caldo.css. Semantic tokens
+ * only. `.cpg` scopes every rule to this page.
+ */
+.cpg .crumb { margin-bottom: 0; }
+.cpg .c-title { margin-top: 8px; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; max-width: none; }
+.cpg .c-body { display: grid; gap: 22px; align-content: start; min-width: 0; }
+.cols > .c-body > .blk + .blk { margin-top: 0; }
+.cols .blk p.c-def { margin: 0; font-size: 14px; line-height: 21px; max-width: 68ch; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cpg .sub-l { margin: 0; padding: 0; list-style: none; }
+.cpg .log li > .body { display: grid; gap: 4px; min-width: 0; }
+.cpg .log .pay { white-space: pre-wrap; }
+.cpg .log .chips { margin-top: 2px; }
+.cpg .c-proj:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cpg aside .grp-h { margin: 0; }
+/* "Objetivo: nenhum · Diga ao seu agente" fits the facts column */
+.kv dd.c-obj .say { margin-top: 0; padding: 2px 8px; }
