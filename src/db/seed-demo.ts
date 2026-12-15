@@ -25,7 +25,7 @@ import type { Db } from "./types";
 export const DEMO_SEED: SeedConfig = {
   organization: { slug: "solar", name: "Solar", timezone: "America/Sao_Paulo" },
   admin: { handle: "ana", displayName: "Ana" },
-  projects: [{ slug: "SOLAR", name: "SOLAR" }],
+  projects: [{ slug: "SOLAR", name: "Solar" }],
 };
 const SEED_ORG = DEMO_SEED.organization;
 
@@ -41,12 +41,12 @@ export const DEMO_PEOPLE = [
 type Login = (typeof DEMO_PEOPLE)[number]["handle"];
 
 export const DEMO_PROJECTS = [
-  { slug: "BIRCH", name: "BIRCH" },
+  { slug: "BIRCH", name: "Birch" },
   { slug: "GROVE", name: "Grove" },
   { slug: "KITE", name: "Kite" },
   { slug: "NIMBUS", name: "Nimbus" },
   { slug: "SAGE", name: "Sage" },
-  { slug: "SOLAR", name: "SOLAR" },
+  { slug: "SOLAR", name: "Solar" },
 ] as const;
 type Slug = (typeof DEMO_PROJECTS)[number]["slug"];
 
@@ -68,28 +68,28 @@ export const DEMO_CARDS: DemoCard[] = [
   // ---- today
   {
     project: "BIRCH",
-    title: "Liberar o acesso do cliente ao ambiente de testes",
+    title: "Give the client staging access",
     steps: [
       { day: -12, time: "10:00", who: "bruno", via: "claude-code", create: { status: "todo" } },
       {
         day: 0, time: "16:48", who: "bruno", via: "claude-code",
-        status: { status: "waiting", waiting_for: "aprovação do TI do cliente (3 de 6 contas)", recheckDay: 2 },
+        status: { status: "waiting", waiting_for: "client IT approval (3 of 6 accounts)", recheckDay: 2 },
       },
     ],
   },
   {
     project: "BIRCH",
-    title: "Corrigir o login que falha com senha longa",
+    title: "Fix login failing on long passwords",
     steps: [
       { day: -11, time: "11:00", who: "gabe", via: "cursor", create: { status: "todo" } },
       {
         day: 0, time: "14:40", who: "gabe", via: "cursor",
-        status: { status: "doing", done_when: "o login aceita senhas de até 128 caracteres no web e no app" },
+        status: { status: "doing", done_when: "login accepts passwords up to 128 characters on web and app" },
       },
       {
         day: 0, time: "15:10", who: "gabe", via: "cursor",
         update: {
-          text: "CI verde na branch. Falta testar no app com a senha de 128 caracteres. @carla pode conferir o texto do erro?",
+          text: "CI is green on the branch. Still need to test the app with a 128-character password. @carla can you check the error copy?",
           link: `${GH}birch-app/actions/runs/1001`,
         },
       },
@@ -97,29 +97,29 @@ export const DEMO_CARDS: DemoCard[] = [
   },
   {
     project: "BIRCH",
-    title: "Revisar o texto da página de preços antes do envio",
+    title: "Review the pricing page copy before sending",
     steps: [{ day: 0, time: "14:20", who: "eva", via: "chatgpt", create: { owner: "ana" } }],
   },
   {
     project: "BIRCH",
-    title: "Gravar o tour de boas-vindas do produto",
+    title: "Record the product welcome tour",
     steps: [
       { day: -10, time: "15:00", who: "ana", via: "claude-code", create: { status: "todo" } },
       {
         day: 0, time: "09:40", who: "ana", via: "claude-code",
-        status: { status: "doing", done_when: "o tour de 30 s estiver exportado e na pasta do BIRCH no Drive" },
+        status: { status: "doing", done_when: "the 30 s tour is exported and in the Birch Drive folder" },
       },
     ],
   },
   {
     project: "SOLAR",
-    title: "Mostrar os pedidos recentes na home",
+    title: "Show recent orders on the home page",
     steps: [
       {
         day: -11, time: "10:30", who: "bruno", via: "claude-code",
-        create: { status: "doing", done_when: "a home mostra os pedidos recentes" },
+        create: { status: "doing", done_when: "the home page shows recent orders" },
       },
-      { day: -9, time: "16:00", who: "bruno", via: "claude-code", update: { text: "Primeira versão no ar em preview." } },
+      { day: -9, time: "16:00", who: "bruno", via: "claude-code", update: { text: "First version live on preview." } },
       {
         day: 0, time: "16:23", who: "bruno", via: "claude-code",
         status: { status: "done", evidence: `${GH}web/pull/316`, size: "medium" },
@@ -128,7 +128,7 @@ export const DEMO_CARDS: DemoCard[] = [
   },
   {
     project: "SAGE",
-    title: "Abrir o menu Criar pelo botão + no celular",
+    title: "Open the Create menu from the + button on mobile",
     steps: [
       {
         day: 0, time: "12:10", who: "carla", via: "claude-ai",
@@ -138,58 +138,58 @@ export const DEMO_CARDS: DemoCard[] = [
   },
   {
     project: "SAGE",
-    title: "Postar o vídeo do lançamento no Instagram",
+    title: "Post the launch video on Instagram",
     steps: [
       {
         day: 0, time: "11:58", who: "carla", via: "claude-ai",
-        create: { status: "done", evidence: "https://www.instagram.com/reel/exemplo/", size: "small" },
+        create: { status: "done", evidence: "https://www.instagram.com/reel/example/", size: "small" },
       },
     ],
   },
   {
     project: "SAGE",
-    title: "Aplicar o novo visual na tela de quiz",
+    title: "Apply the new look to the quiz screen",
     steps: [
       {
         day: -11, time: "14:00", who: "carla", via: "claude-ai",
-        create: { status: "doing", done_when: "a tela de quiz usa o visual novo do app" },
+        create: { status: "doing", done_when: "the quiz screen uses the app's new look" },
       },
       {
         day: 0, time: "11:20", who: "carla", via: "claude-ai",
         update: {
-          text: "Layout fechado com o visual novo. Ficaram duas correções pequenas para hoje.",
-          link: "https://www.figma.com/design/exemplo/quiz",
+          text: "Layout done with the new look. Two small fixes left for today.",
+          link: "https://www.figma.com/design/example/quiz",
         },
       },
     ],
   },
   {
     project: "NIMBUS",
-    title: "Montar uma loja própria para a Nimbus",
+    title: "Build a standalone store for Nimbus",
     steps: [
       { day: -13, time: "09:00", who: "diego", via: "claude-ai", create: {} },
       {
         day: 0, time: "11:00", who: "diego", via: "claude-ai",
-        status: { status: "discarded", reason: "O catálogo da Nimbus entrou na loja do Grove. Não precisa de outra loja." },
+        status: { status: "discarded", reason: "Nimbus's catalog moved into the Grove store. No need for a second store." },
       },
     ],
   },
   {
     project: "GROVE",
-    title: "Mostrar as promoções do site na home do Grove",
+    title: "Show site promotions on the Grove home page",
     steps: [
       {
         day: -11, time: "16:00", who: "felipe", via: "claude-ai",
-        create: { status: "doing", done_when: "a home do Grove mostra as promoções do site" },
+        create: { status: "doing", done_when: "the Grove home page shows the site promotions" },
       },
       {
         day: 0, time: "09:55", who: "felipe", via: "claude-ai",
-        update: { text: "Abri a issue com o que a home deve mostrar.", link: `${GH}grove-site/issues/22` },
+        update: { text: "Opened an issue with what the home page should show.", link: `${GH}grove-site/issues/22` },
       },
       {
         day: 0, time: "10:05", who: "felipe", via: "claude-ai",
         update: {
-          text: "A issue lista o que a home deve mostrar. O PR da @carla já põe as promoções da equipe primeiro.",
+          text: "The issue lists what the home page should show. @carla's PR already puts the team's promotions first.",
           link: `${GH}grove-site/pull/21`,
         },
       },
@@ -198,11 +198,11 @@ export const DEMO_CARDS: DemoCard[] = [
   // ---- yesterday
   {
     project: "BIRCH",
-    title: "Documentar onde ficam as métricas no painel do BIRCH",
+    title: "Document where the Birch dashboard metrics live",
     steps: [
       {
         day: -12, time: "17:00", who: "ana", via: "claude-code",
-        create: { status: "doing", done_when: "o painel do BIRCH aponta para a página de métricas" },
+        create: { status: "doing", done_when: "the Birch dashboard links to the metrics page" },
       },
       {
         day: -1, time: "23:30", who: "ana", via: "claude-code",
@@ -212,27 +212,27 @@ export const DEMO_CARDS: DemoCard[] = [
   },
   {
     project: "GROVE",
-    title: "Fechar o orçamento do vídeo de fim de ano do Grove",
+    title: "Close the budget for Grove's year-end video",
     steps: [{ day: -1, time: "17:45", who: "bruno", via: "claude-code", create: { owner: "diego" } }],
   },
   {
     project: "KITE",
-    title: "Atualizar a planilha de estoque da Kite",
+    title: "Update the Kite inventory sheet",
     steps: [
       {
         day: -1, time: "09:12", who: "eva", via: "chatgpt",
-        create: { status: "done", evidence: "https://docs.google.com/spreadsheets/d/exemplo", size: "small" },
+        create: { status: "done", evidence: "https://docs.google.com/spreadsheets/d/example", size: "small" },
       },
     ],
   },
   // ---- two days ago
   {
     project: "SOLAR",
-    title: "Colocar o logo novo no banner do email da Sage",
+    title: "Put the new logo on the Sage email banner",
     steps: [
       {
         day: -13, time: "11:00", who: "bruno", via: "claude-code",
-        create: { status: "doing", done_when: "o email da Sage sai com o logo novo no banner" },
+        create: { status: "doing", done_when: "the Sage email goes out with the new logo on the banner" },
       },
       {
         day: -2, time: "18:02", who: "bruno", via: "claude-code",
@@ -242,40 +242,40 @@ export const DEMO_CARDS: DemoCard[] = [
   },
   {
     project: "SAGE",
-    title: "Publicar o app da Sage na Play Store",
+    title: "Publish the Sage app on the Play Store",
     steps: [
       {
         day: -12, time: "10:00", who: "diego", via: "claude-ai",
-        create: { status: "doing", done_when: "o app da Sage está publicado na Play Store" },
+        create: { status: "doing", done_when: "the Sage app is live on the Play Store" },
       },
       {
         day: -2, time: "15:28", who: "diego", via: "claude-ai",
-        update: { text: "Build enviada para a revisão do Google Play.", link: `${GH}sage-mobile/pull/105` },
+        update: { text: "Build submitted for Google Play review.", link: `${GH}sage-mobile/pull/105` },
       },
       {
         day: -2, time: "15:30", who: "diego", via: "claude-ai",
-        status: { status: "waiting", waiting_for: "revisão do app pelo Google Play", recheckDay: -1 },
+        status: { status: "waiting", waiting_for: "Google Play app review", recheckDay: -1 },
       },
     ],
   },
   // ---- stale (attention only)
   {
     project: "SOLAR",
-    title: "Ligar o domínio example.com na landing nova",
+    title: "Connect example.com to the new landing",
     steps: [
       {
         day: { idle: 3 }, time: "15:00", who: "ana", via: "claude-code",
-        create: { status: "doing", done_when: "example.com abre a landing nova com HTTPS" },
+        create: { status: "doing", done_when: "example.com opens the new landing over HTTPS" },
       },
     ],
   },
   {
     project: "SAGE",
-    title: "Traduzir o app da Sage para espanhol",
+    title: "Translate the Sage app to Spanish",
     steps: [
       {
         day: { idle: 4 }, time: "14:00", who: "gabe", via: "cursor",
-        create: { status: "doing", done_when: "todas as telas do app da Sage têm texto em espanhol" },
+        create: { status: "doing", done_when: "every Sage app screen has Spanish copy" },
       },
     ],
   },

@@ -11,7 +11,7 @@
  */
 import { chromium } from "playwright";
 import { execFileSync, execSync } from "node:child_process";
-import { readFileSync, mkdirSync, writeFileSync, rmSync, existsSync, statSync, readdirSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, rmSync, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -164,7 +164,6 @@ async function finishScene(sc, S) {
   writeFileSync(join(fdir, "list.txt"), list.join("\n"));
   const webm = join(fdir, "list.txt");
   const dur = total;
-  const ss = 0;
   console.log(`  captured ${kept.length} frames over ${total.toFixed(1)}s`);
   const scaleW = Math.min(1280, S.size.width);
   // Quality ladder: keep 1280 px wide and >= 10 fps; trade colours, dither and gifsicle --lossy first, width last, until <= 6 MB.
@@ -192,7 +191,7 @@ async function finishScene(sc, S) {
     console.log(`  gif ${bytes} B too large (${JSON.stringify(t)}), retrying`);
   }
   // Poster (a representative late frame) and 3 review frames, taken from the GIF itself.
-  const frameAt = (t, file) => execFileSync(FFMPEG, ["-y", "-loglevel", "error", "-ss", t.toFixed(2), "-i", out, "-frames:v", "1", file]);
+  const frameAt = (t, file) => execFileSync(FFMPEG, ["-y", "-loglevel", "error", "-i", out, "-vf", `fps=${FPS},trim=start=${t.toFixed(2)}`, "-frames:v", "1", file]);
   frameAt(dur * 0.9, join(MEDIA, `${sc.id}.png`));
   [0.25, 0.55, 0.92].forEach((p, i) => frameAt(dur * p, join(FRAMES, `${sc.id}-${i + 1}.png`)));
   if (!keepVideo) rmSync(fdir, { recursive: true, force: true });
@@ -372,7 +371,7 @@ const SCENES = {
     await say(S, t.done, 1500);
     await S.at(22);
     await go(S, "/feed?period=today");
-    const ROW = "Revisar o texto da página de preços";
+    const ROW = "Review the pricing page copy";
     await hl(S, { text: ROW, within: "li.ev", nth: 0 }, 1400);
     await hl(S, { css: 'li.ev a[href*="docs.google.com"]' }, 1100);
     await hl(S, { css: 'li.ev a[href="/u/eva"]' }, 1100);

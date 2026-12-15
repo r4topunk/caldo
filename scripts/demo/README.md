@@ -43,6 +43,5 @@ inbox -> doing -> done, SOLAR-3 gets a PR link then waits on SOLAR-4). Run long 
 ## Re-recording and tuning
 
 - Dates in the demo are relative to the recording day; `RECHECK_DAY` (scene 4) is computed at run time as the next Thursday in America/Sao_Paulo. Idle-day counts depend on the weekday.
-- The demo seed writes card titles in Portuguese, so quoted titles in the English chat are Portuguese. Refs and calls do not depend on the language.
 - Seed events dated today are compressed to end 20 minutes before the run, so they never sit in the future.
-- Poster PNGs (`docs/media/<id>.png`) and review frames are cut from the GIFs by `record.mjs`. Note that the last frame of a GIF is only reachable with `-vf select=eq(n\,<last>)`, not `-ss`.
+- Poster PNGs (`docs/media/<id>.png`) and review frames are cut from the GIFs by `record.mjs`. They are cut with `-vf fps=N,trim=start=T`: plain `-ss` returns nothing when T falls inside a held (deduplicated) frame.

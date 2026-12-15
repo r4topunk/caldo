@@ -98,11 +98,11 @@ A day with Caldo, as Ana from the demo team. The tool calls and their results in
 Good morning, Ana. 2 things need your attention (same as My day).
 
 New request
-- BIRCH-3 "Revisar o texto da página de preços antes do envio" from Eva (inbox)
+- BIRCH-3 "Review the pricing page copy before sending" from Eva (inbox)
 
 Your cards in doing
-- BIRCH-4 "Gravar o tour de boas-vindas do produto"
-- SOLAR-3 "Ligar o domínio example.com na landing nova", stale: no update in 3 business days.
+- BIRCH-4 "Record the product welcome tour"
+- SOLAR-3 "Connect example.com to the new landing", stale: no update in 3 business days.
   Keep going, set it to waiting, or move it back?
 
 Your last worked day has no check-out. Should I close it first, or do you want to pick what to work on?
@@ -125,7 +125,7 @@ Your last worked day has no check-out. Should I close it first, or do you want t
 BIRCH-3 already covers it, so I'll use that card instead of creating a new one.
 
 Project: BIRCH
-Card: BIRCH-3 "Revisar o texto da página de preços antes do envio"
+Card: BIRCH-3 "Review the pricing page copy before sending"
 Status: doing
 Done when: my review comments on the pricing page copy are back with Eva
 
@@ -147,7 +147,7 @@ Record it?
 
 ```text
 Project: SOLAR
-Card: SOLAR-3 "Ligar o domínio example.com na landing nova"
+Card: SOLAR-3 "Connect example.com to the new landing"
 Update: New landing serves on the preview with HTTPS; PR up for review. @bruno can you review it?
 Link: https://github.com/solar-co/web/pull/321
 
@@ -180,7 +180,7 @@ Definition: Origin: SOLAR-3
 
 2.
 Project: SOLAR
-Card: SOLAR-3 "Ligar o domínio example.com na landing nova"
+Card: SOLAR-3 "Connect example.com to the new landing"
 Status: waiting
 Waiting for: Diego pointing the example.com DNS (the new card)
 Recheck on: Thu, 2026-12-17
@@ -211,7 +211,7 @@ Record all 3?
 
 1.
 Project: BIRCH
-Card: BIRCH-3 "Revisar o texto da página de preços antes do envio"
+Card: BIRCH-3 "Review the pricing page copy before sending"
 Status: done
 Evidence: https://docs.google.com/document/d/pricing-copy-review
 Size: small (up to one hour)

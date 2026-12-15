@@ -88,8 +88,8 @@ describe("seedDemo", () => {
     const attention = AttentionResponse.parse(await getAttention(ctx));
     // Only the admin's own: other people's overdue waits and stale cards are the team's queue.
     expect(attention.items.map((i) => [i.kind, i.title])).toEqual([
-      ["request", "Revisar o texto da página de preços antes do envio"],
-      ["stale", "Ligar o domínio example.com na landing nova"],
+      ["request", "Review the pricing page copy before sending"],
+      ["stale", "Connect example.com to the new landing"],
     ]);
     expect(attention.items[1]).toMatchObject({ idle_business_days: 3 });
   });

@@ -11,7 +11,7 @@
       "start": "/me",
       "texts": {
         "user": "good morning",
-        "reply": "Good morning, Ana. 2 things need your attention (same as My day).\n\nNew request\n- BIRCH-3 \"Revisar o texto da página de preços antes do envio\" from Eva (inbox)\n\nYour cards in doing\n- BIRCH-4 \"Gravar o tour de boas-vindas do produto\"\n- SOLAR-3 \"Ligar o domínio example.com na landing nova\", stale: no update in 3 business days. Keep going, set it to waiting, or move it back?\n\nYour last worked day has no check-out. Should I close it first, or do you want to pick what to work on?"
+        "reply": "Good morning, Ana. 2 things need your attention (same as My day).\n\nNew request\n- BIRCH-3 \"Review the pricing page copy before sending\" from Eva (inbox)\n\nYour cards in doing\n- BIRCH-4 \"Record the product welcome tour\"\n- SOLAR-3 \"Connect example.com to the new landing\", stale: no update in 3 business days. Keep going, set it to waiting, or move it back?\n\nYour last worked day has no check-out. Should I close it first, or do you want to pick what to work on?"
       },
       "as": "ana"
     },
@@ -25,7 +25,7 @@
       "start": "/p/BIRCH",
       "texts": {
         "user": "I'm taking Eva's pricing page copy review. It's done when my comments are back with her.",
-        "reply": "BIRCH-3 already covers it, so I'll use that card instead of creating a new one.\n\nProject: BIRCH\nCard: BIRCH-3 \"Revisar o texto da página de preços antes do envio\"\nStatus: doing\nDone when: my review comments on the pricing page copy are back with Eva\n\nRecord it?",
+        "reply": "BIRCH-3 already covers it, so I'll use that card instead of creating a new one.\n\nProject: BIRCH\nCard: BIRCH-3 \"Review the pricing page copy before sending\"\nStatus: doing\nDone when: my review comments on the pricing page copy are back with Eva\n\nRecord it?",
         "yes": "yes",
         "done": "Done: BIRCH-3 is in doing."
       },
@@ -41,7 +41,7 @@
       "start": "/c/SOLAR-3",
       "texts": {
         "user": "Progress on the example.com landing: it's serving on the preview with HTTPS, PR 321 is up. Log it and ask Bruno to review.",
-        "reply": "Project: SOLAR\nCard: SOLAR-3 \"Ligar o domínio example.com na landing nova\"\nUpdate: New landing serves on the preview with HTTPS; PR up for review. @bruno can you review it?\nLink: https://github.com/solar-co/web/pull/321\n\nRecord it?",
+        "reply": "Project: SOLAR\nCard: SOLAR-3 \"Connect example.com to the new landing\"\nUpdate: New landing serves on the preview with HTTPS; PR up for review. @bruno can you review it?\nLink: https://github.com/solar-co/web/pull/321\n\nRecord it?",
         "yes": "yes",
         "done": "Logged on SOLAR-3; Bruno is mentioned."
       },
@@ -57,7 +57,7 @@
       "start": "/p/SOLAR",
       "texts": {
         "user": "I need Diego to point example.com's DNS at the new landing. I'm waiting on that; let's look again Thursday.",
-        "reply": "No card for the DNS yet. 3 writes:\n\n1.\nProject: SOLAR\nCard: \"Point example.com DNS\" (new card)\nOwner: diego\nStatus: todo\nDone when: example.com resolves to the new landing\nDefinition: Origin: SOLAR-3\n\n2.\nProject: SOLAR\nCard: SOLAR-3 \"Ligar o domínio example.com na landing nova\"\nStatus: waiting\nWaiting for: Diego pointing the example.com DNS (the new card)\nRecheck on: Thu, {RECHECK_DAY}\n\n3.\nProject: SOLAR\nCard: SOLAR-3\nUpdate: Waiting on the DNS in the new card; @diego it's yours.\n\nRecord all 3?",
+        "reply": "No card for the DNS yet. 3 writes:\n\n1.\nProject: SOLAR\nCard: \"Point example.com DNS\" (new card)\nOwner: diego\nStatus: todo\nDone when: example.com resolves to the new landing\nDefinition: Origin: SOLAR-3\n\n2.\nProject: SOLAR\nCard: SOLAR-3 \"Connect example.com to the new landing\"\nStatus: waiting\nWaiting for: Diego pointing the example.com DNS (the new card)\nRecheck on: Thu, {RECHECK_DAY}\n\n3.\nProject: SOLAR\nCard: SOLAR-3\nUpdate: Waiting on the DNS in the new card; @diego it's yours.\n\nRecord all 3?",
         "yes": "yes",
         "done": "Recorded: {NEW_REF} (new, Diego), SOLAR-3 waiting until Thursday, and the mention."
       },
@@ -73,7 +73,7 @@
       "start": "/feed?period=today",
       "texts": {
         "user": "Finished the pricing copy review, comments are in the doc: https://docs.google.com/document/d/pricing-copy-review. Took about an hour.",
-        "reply": "2 writes:\n\n1.\nProject: BIRCH\nCard: BIRCH-3 \"Revisar o texto da página de preços antes do envio\"\nStatus: done\nEvidence: https://docs.google.com/document/d/pricing-copy-review\nSize: small (up to one hour)\n\n2.\nProject: BIRCH\nCard: BIRCH-3\nUpdate: Review done, comments in the doc. @eva it's back with you.\n\nRecord both?",
+        "reply": "2 writes:\n\n1.\nProject: BIRCH\nCard: BIRCH-3 \"Review the pricing page copy before sending\"\nStatus: done\nEvidence: https://docs.google.com/document/d/pricing-copy-review\nSize: small (up to one hour)\n\n2.\nProject: BIRCH\nCard: BIRCH-3\nUpdate: Review done, comments in the doc. @eva it's back with you.\n\nRecord both?",
         "yes": "yes",
         "done": "Recorded on BIRCH-3. Want me to run check-out to close the day?"
       },
