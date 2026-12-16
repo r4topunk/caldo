@@ -205,7 +205,7 @@ export function normalizePersonName(typed: string): string {
 
 /**
  * Org member whose display name equals the typed name (see `normalizePersonName`), when exactly one
- * matches; null otherwise. Agents often pass the name the person sees in Caldo, not the handle.
+ * matches; null otherwise. Agents often pass the name the person sees in OCA, not the handle.
  */
 export async function findUserByDisplayName(
   ctx: Ctx,

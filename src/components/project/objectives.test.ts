@@ -66,7 +66,7 @@ const openPage = (over: Partial<ProjectPageResponse> = {}): ProjectPageResponse 
 const renderProject = (data: ProjectPageResponse, locale: "pt" | "en" = "pt", query = {}) =>
   renderToStaticMarkup(createElement(ProjectView, { data, query, now, locale }));
 
-describe("Projeto: objectives (CALDO-41)", () => {
+describe("Projeto: objectives", () => {
   it("parses the objective filter from the URL", () => {
     expect(parseProjectParams({ objective: "SOLAR-O1" }).objective).toBe("SOLAR-O1");
     expect(parseProjectParams({ objective: " " }).objective).toBeUndefined();
@@ -223,7 +223,7 @@ const cardPage = (over: Partial<CardPageResponse> = {}): CardPageResponse => ({
   ...over,
 });
 
-describe("Card page: objective line (CALDO-41)", () => {
+describe("Card page: objective line", () => {
   const render = (data: CardPageResponse, locale: "pt" | "en" = "pt") =>
     renderToStaticMarkup(createElement(CardPage, { data, locale }));
 
@@ -256,7 +256,7 @@ describe("Card page: objective line (CALDO-41)", () => {
   });
 });
 
-describe("Meu dia and free text (CALDO-41)", () => {
+describe("Meu dia and free text", () => {
   const dayCard = (over: Partial<DayCard>): DayCard => ({
     ref: "SOLAR-56",
     title: "Trocar cartão do Pinata",

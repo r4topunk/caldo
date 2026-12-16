@@ -67,7 +67,7 @@ async function handleIsFree(db: Db, handle: string): Promise<boolean> {
 /** Copies the GitHub name and avatar onto the user when they changed; absent values are ignored. */
 async function refreshProfile(db: Db, current: User, profile: GithubProfile): Promise<User> {
   const patch: Partial<Pick<User, "displayName" | "avatarUrl">> = {};
-  // The GitHub name only fills a placeholder (display name still equal to the handle); a name set in Caldo is kept.
+  // The GitHub name only fills a placeholder (display name still equal to the handle); a name set in OCA is kept.
   const name = profile.name?.trim();
   if (name && current.displayName === current.handle) patch.displayName = name;
   if (profile.avatar_url && profile.avatar_url !== current.avatarUrl) {

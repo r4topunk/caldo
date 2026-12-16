@@ -5,7 +5,7 @@
 export const DENSITIES = ["comfortable", "compact"] as const;
 export type Density = (typeof DENSITIES)[number];
 
-export const DENSITY_COOKIE = "caldo_density";
+export const DENSITY_COOKIE = "oca_density";
 /** One year, in seconds. */
 export const DENSITY_MAX_AGE = 60 * 60 * 24 * 365;
 

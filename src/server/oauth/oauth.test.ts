@@ -184,7 +184,7 @@ describe("discovery", () => {
     expect(res.headers.get("www-authenticate")).toBe(
       `Bearer resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/mcp"`,
     );
-    const bad = await app.request("/mcp", { method: "POST", headers: { authorization: "Bearer caldo_oat_nope" } });
+    const bad = await app.request("/mcp", { method: "POST", headers: { authorization: "Bearer oca_oat_nope" } });
     expect(bad.status).toBe(401);
     expect(bad.headers.get("www-authenticate")).toContain('error="invalid_token"');
 
@@ -219,7 +219,7 @@ describe("SDK client: register, log in, consent, exchange, call a tool, refresh,
       },
       get clientMetadata(): OAuthClientMetadata {
         return {
-          client_name: "Claude Code (caldo)",
+          client_name: "Claude Code (oca)",
           redirect_uris: [REDIRECT],
           grant_types: ["authorization_code", "refresh_token"],
           response_types: ["code"],
@@ -246,7 +246,7 @@ describe("SDK client: register, log in, consent, exchange, call a tool, refresh,
 
     // 1. Discovery, DCR and the authorization URL.
     expect(await auth(provider, { serverUrl: MCP_URL, fetchFn: fetchApp })).toBe("REDIRECT");
-    expect(info?.client_id).toMatch(/^caldo_dcr_/);
+    expect(info?.client_id).toMatch(/^oca_dcr_/);
     expect(authUrl!.searchParams.get("resource")).toBe(MCP_URL);
     const authorizePath = authUrl!.pathname + authUrl!.search;
 
@@ -257,9 +257,9 @@ describe("SDK client: register, log in, consent, exchange, call a tool, refresh,
     expect(loginUrl).toBe(`/auth/github?next=${encodeURIComponent(authorizePath)}`);
     const start = await app.request(loginUrl);
     const startCookies = cookiesFrom(start);
-    const state = startCookies.caldo_oauth_state;
+    const state = startCookies.oca_oauth_state;
     const callback = await app.request(`/auth/github/callback?code=gh-code&state=${state}`, {
-      headers: { cookie: `caldo_oauth_state=${state}; caldo_return_to=${startCookies.caldo_return_to}` },
+      headers: { cookie: `oca_oauth_state=${state}; oca_return_to=${startCookies.oca_return_to}` },
     });
     expect(callback.headers.get("location")).toBe(authorizePath);
     const cookie = `${SESSION_COOKIE}=${cookiesFrom(callback)[SESSION_COOKIE]}`;
@@ -280,7 +280,7 @@ describe("SDK client: register, log in, consent, exchange, call a tool, refresh,
     expect(
       await auth(provider, { serverUrl: MCP_URL, authorizationCode: back.searchParams.get("code")!, fetchFn: fetchApp }),
     ).toBe("AUTHORIZED");
-    expect(tokens?.access_token).toMatch(/^caldo_oat_/);
+    expect(tokens?.access_token).toMatch(/^oca_oat_/);
     expect(tokens?.expires_in).toBe(3600);
 
     // 6. An MCP tool call with the access token, recorded via claude-code.
@@ -332,7 +332,7 @@ describe("Client ID Metadata Document", () => {
     const approved = await decide(cookie, Object.fromEntries(q));
     const back = new URL(approved.headers.get("location")!);
     expect(back.origin).toBe("https://claude.example");
-    expect(back.searchParams.get("code")).toMatch(/^caldo_oac_/);
+    expect(back.searchParams.get("code")).toMatch(/^oca_oac_/);
   });
 });
 
@@ -450,12 +450,12 @@ describe("negative cases", () => {
   it("login refuses an off-site return path", async () => {
     for (const next of ["https://evil.example/", "//evil.example/", "/\\evil.example"]) {
       const res = await app.request(`/auth/github?next=${encodeURIComponent(next)}`);
-      expect(cookiesFrom(res).caldo_return_to ?? "").toBe("");
+      expect(cookiesFrom(res).oca_return_to ?? "").toBe("");
     }
   });
 });
 
-describe("one connection per authorization (CALDO-28)", () => {
+describe("one connection per authorization", () => {
   it("the same client re-authorized for two accounts shows as two named connections", async () => {
     // Claude Code on one machine, signed in to a personal and then a work account: one client_id.
     const clientId = await register("Claude Code");

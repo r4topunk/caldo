@@ -130,7 +130,7 @@ describe("schema", () => {
       userId: user.id,
       name: "laptop",
       tokenHash: "a".repeat(64),
-      prefix: "caldo_pat_ab12",
+      prefix: "oca_pat_ab12",
     };
     await db.insert(s.apiToken).values(token);
     await expect(db.insert(s.apiToken).values(token)).rejects.toThrow();

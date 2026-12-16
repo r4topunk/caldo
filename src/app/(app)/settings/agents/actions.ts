@@ -9,7 +9,7 @@ import {
   RenameConnectionInput,
   RevokeTokenInput,
 } from "@/contracts";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { getLocale } from "@/i18n/server";
 import { messages } from "@/i18n/messages";
 import { appOrigin } from "@/server/auth/config";
@@ -41,7 +41,7 @@ export async function createTokenAction(
     refresh();
     return { status: "created", name: token.name, secret, mcpUrl: `${appOrigin()}/mcp` };
   } catch (e) {
-    if (isCaldoError(e)) {
+    if (isOcaError(e)) {
       const t = messages(await getLocale()).tokens;
       const missing = e.missing?.length
         ? t.fill(e.missing.map((f) => (f === "name" ? t.fieldName : t.fieldClient)))

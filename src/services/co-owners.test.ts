@@ -1,4 +1,4 @@
-/** CALDO-33: a card with co-owners, across writes, permissions, queues and read models. */
+/** a card with co-owners, across writes, permissions, queues and read models. */
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { card, cardFollow } from "@/db/schema";

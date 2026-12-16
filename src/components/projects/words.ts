@@ -1,5 +1,5 @@
 /**
- * Words of the Projetos screen (CALDO-48), in PT-BR and English. `projectsWords(locale)` gives one
+ * Words of the Projetos screen, in PT-BR and English. `projectsWords(locale)` gives one
  * language. Pure: safe on server and client.
  */
 import type { DirectoryProject } from "@/contracts";

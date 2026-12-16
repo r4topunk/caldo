@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { apiToken } from "@/db/schema";
 import { createTestDb, type TestDb } from "@/db/testing";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { seedOrgAndUser } from "@/server/auth/test-fixtures";
 import type { Ctx } from "./context";
 import { createToken, hashToken, listTokens, revokeToken, verifyToken } from "./tokens";
@@ -17,10 +17,10 @@ beforeEach(async () => {
 });
 
 describe("personal tokens", () => {
-  it("creates a caldo_pat_ token, returns the secret once and stores only its hash", async () => {
+  it("creates a oca_pat_ token, returns the secret once and stores only its hash", async () => {
     const { token, secret } = await createToken(ctx, { name: "laptop", client_label: "claude-code" });
-    expect(secret).toMatch(/^caldo_pat_[A-Za-z0-9_-]{43}$/);
-    expect(token.prefix).toBe(secret.slice(0, 16));
+    expect(secret).toMatch(/^oca_pat_[A-Za-z0-9_-]{43}$/);
+    expect(token.prefix).toBe(secret.slice(0, "oca_pat_".length + 6));
     expect(token.client_label).toBe("claude-code");
 
     const [row] = await db.select().from(apiToken).where(eq(apiToken.id, token.id));
@@ -34,7 +34,7 @@ describe("personal tokens", () => {
     const { org, user } = await seedOrgAndUser(fresh, { member: false });
     const outsider: Ctx = { db: fresh, actor: { userId: user.id, organizationId: org.id, client: "web" } };
     const err = await createToken(outsider, { name: "laptop", client_label: "claude-code" }).catch((e: unknown) => e);
-    expect(isCaldoError(err) && err.code).toBe("forbidden");
+    expect(isOcaError(err) && err.code).toBe("forbidden");
     expect(await fresh.select().from(apiToken)).toHaveLength(0);
   });
 
@@ -46,7 +46,7 @@ describe("personal tokens", () => {
 
   it("requires client_label and name", async () => {
     const err = await createToken(ctx, { name: " " }).catch((e: unknown) => e);
-    expect(isCaldoError(err) && err.toJSON()).toEqual({
+    expect(isOcaError(err) && err.toJSON()).toEqual({
       code: "missing_fields",
       message: "To create the token, missing: name, client_label",
       missing: ["name", "client_label"],
@@ -68,7 +68,7 @@ describe("personal tokens", () => {
   it("verifies a valid token and rejects unknown, malformed and revoked ones", async () => {
     const { token, secret } = await createToken(ctx, { name: "laptop", client_label: "claude-code" });
     expect((await verifyToken({ db }, secret))?.id).toBe(token.id);
-    expect(await verifyToken({ db }, "caldo_pat_unknown")).toBeNull();
+    expect(await verifyToken({ db }, "oca_pat_unknown")).toBeNull();
     expect(await verifyToken({ db }, "not-a-token")).toBeNull();
 
     const revoked = await revokeToken(ctx, { id: token.id });
@@ -81,7 +81,7 @@ describe("personal tokens", () => {
     const { token } = await createToken(ctx, { name: "laptop", client_label: "claude-code" });
     const other: Ctx = { ...ctx, actor: { ...ctx.actor, userId: crypto.randomUUID() } };
     const err = await revokeToken(other, { id: token.id }).catch((e: unknown) => e);
-    expect(isCaldoError(err) && err.code).toBe("not_found");
+    expect(isOcaError(err) && err.code).toBe("not_found");
   });
 
   it("updates last_used_at at most once a minute", async () => {

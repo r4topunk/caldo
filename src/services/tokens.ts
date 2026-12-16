@@ -1,5 +1,5 @@
 /**
- * Personal access tokens for agents (spec "Auth", v0): `caldo_pat_` + 32 random bytes (base64url).
+ * Personal access tokens for agents (spec "Auth", v0): `oca_pat_` + 32 random bytes (base64url).
  * The plaintext is returned once on create; only its SHA-256 hash and a short display prefix are stored.
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -13,7 +13,7 @@ import type { Ctx } from "./context";
 /** `last_used_at` is written at most once per this interval. */
 export const LAST_USED_RESOLUTION_MS = 60_000;
 
-/** Characters after `caldo_pat_` kept as the visible prefix. */
+/** Characters after `oca_pat_` kept as the visible prefix. */
 const DISPLAY_CHARS = 6;
 
 export function hashToken(secret: string): string {
@@ -57,7 +57,7 @@ export async function createToken(
     .where(and(eq(orgMember.organizationId, ctx.actor.organizationId), eq(orgMember.userId, ctx.actor.userId)))
     .limit(1);
   if (!member) {
-    throw forbidden("Your account is not part of the organization in Caldo. Ask an admin to add you.");
+    throw forbidden("Your account is not part of the organization in OCA. Ask an admin to add you.");
   }
   return insertToken(ctx.db, {
     organizationId: ctx.actor.organizationId,

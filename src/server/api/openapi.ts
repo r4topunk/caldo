@@ -12,7 +12,7 @@ import {
   ActivityQuery,
   ActivityResponse,
   AttentionResponse,
-  CaldoErrorSchema,
+  OcaErrorSchema,
   FeedQuery,
   FeedResponse,
   GetCardInput,
@@ -52,7 +52,7 @@ export type DocumentedRoute = {
   public?: boolean;
 };
 
-const HealthResponse = z.object({ ok: z.literal(true), service: z.literal("caldo") });
+const HealthResponse = z.object({ ok: z.literal(true), service: z.literal("oca") });
 
 /** The HTTP query of `/feed/projects`: singular, repeatable names mapped onto `ProjectFeedQuery`. */
 const ProjectFeedHttpQuery = z.object({
@@ -255,7 +255,7 @@ function openObjects(value: unknown): unknown {
  */
 function componentSchemas(): Record<string, JsonSchema> {
   const registry = z.registry<{ id: string }>();
-  registry.add(CaldoErrorSchema, { id: "Error" });
+  registry.add(OcaErrorSchema, { id: "Error" });
   for (const route of DOCUMENTED_ROUTES) {
     if (!registry.has(route.response)) registry.add(route.response, { id: route.responseName });
   }
@@ -367,12 +367,12 @@ export function buildOpenApiDocument() {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Caldo API",
+      title: "OCA API",
       version: "1.0.0",
       description: [
-        "Read-only access to Caldo's cards, feed, people and projects for other platforms.",
+        "Read-only access to OCA's cards, feed, people and projects for other platforms.",
         "",
-        "**Authentication.** Send a personal token as `Authorization: Bearer caldo_pat_…`. Create it under Tokens at `/settings/agents` while signed in as the account the platform acts as; it is shown once. The token reads exactly what that person can read: give the account the viewer role on the projects the platform needs.",
+        "**Authentication.** Send a personal token as `Authorization: Bearer oca_pat_…`. Create it under Tokens at `/settings/agents` while signed in as the account the platform acts as; it is shown once. The token reads exactly what that person can read: give the account the viewer role on the projects the platform needs.",
         "",
         "**Conventions.** Cards are addressed by ref (`SOLAR-42`), people by handle without `@`, projects by slug. Days are `YYYY-MM-DD`, instants ISO 8601 with offset. A project or card the token cannot read answers `not_found`, never `forbidden`.",
         "",
@@ -394,7 +394,7 @@ export function buildOpenApiDocument() {
         bearerAuth: {
           type: "http",
           scheme: "bearer",
-          description: "Personal token (`caldo_pat_…`), created at /settings/agents.",
+          description: "Personal token (`oca_pat_…`), created at /settings/agents.",
         },
       },
       schemas,

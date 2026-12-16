@@ -1,5 +1,5 @@
 /**
- * Project directory (CALDO-48): the projects a person can see, and joining or leaving them alone.
+ * Project directory: the projects a person can see, and joining or leaving them alone.
  * Visibility and self-join follow `canSeeInDirectory` / `canJoinProject` (domain/can.ts): open
  * projects for every org member, private ones only for their members and org admins.
  */

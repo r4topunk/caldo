@@ -3,7 +3,7 @@
  * screen's data (docs/ui/ds/app-v3.html, A3), the same service the page calls. Mounted by
  * api/index.ts at /projects.
  *
- * Project directory (CALDO-48): `GET /api/v1/projects` lists the projects the person can see,
+ * Project directory: `GET /api/v1/projects` lists the projects the person can see,
  * `POST /api/v1/projects/:slug/membership` joins an open project, `DELETE` the same path leaves it.
  */
 import { Hono } from "hono";

@@ -23,7 +23,7 @@ beforeEach(() => {
   refresh.mockClear();
 });
 
-describe("setLocaleAction (CALDO-37/38)", () => {
+describe("setLocaleAction", () => {
   it("ignores a missing or unknown value: nothing stored, no cookie, no error", async () => {
     await expect(setLocaleAction(form())).resolves.toBeUndefined();
     await expect(setLocaleAction(form("fr"))).resolves.toBeUndefined();
@@ -39,7 +39,7 @@ describe("setLocaleAction (CALDO-37/38)", () => {
       vi.unstubAllEnvs();
     }
     expect(setLocale).toHaveBeenCalledWith({}, { locale: "en" });
-    expect(cookieSet).toHaveBeenCalledWith("caldo_locale", "en", {
+    expect(cookieSet).toHaveBeenCalledWith("oca_locale", "en", {
       sameSite: "lax",
       secure: true,
       path: "/",

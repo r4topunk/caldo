@@ -71,7 +71,7 @@ beforeAll(async () => {
     fetch: async (url, init) => server.request(String(url), init),
     requestInit: { headers: { Authorization: `Bearer ${secret}` } },
   });
-  client = new Client({ name: "caldo-e2e", version: "0.0.0" });
+  client = new Client({ name: "oca-e2e", version: "0.0.0" });
   await client.connect(transport);
 });
 
@@ -103,7 +103,7 @@ describe("end to end: seed → token → MCP day → REST feed", () => {
       (
         await call("create_card", {
           project: "SOLAR",
-          title: "Configurar domínio do Caldo",
+          title: "Configurar domínio da OCA",
           status: "doing",
           done_when: "Domínio responde com HTTPS",
         })

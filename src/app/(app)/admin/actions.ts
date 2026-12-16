@@ -20,7 +20,7 @@ import {
   UpdateWorkstreamInput,
 } from "@/contracts";
 import { adminWords } from "@/components/admin/words";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { getLocale } from "@/i18n/server";
 import type { CreateTokenState } from "@/app/(app)/settings/agents/actions";
 import { messages } from "@/i18n/messages";
@@ -60,7 +60,7 @@ async function run<S extends z.ZodType>(
   try {
     await service(ctx, parseInput(schema, raw));
   } catch (e) {
-    if (!isCaldoError(e)) throw e;
+    if (!isOcaError(e)) throw e;
     // Field names in the viewer's language; other domain messages are English (shared with MCP).
     const w = adminWords(await getLocale());
     if (e.code === "missing_fields" && e.missing?.length) {
@@ -121,7 +121,7 @@ export async function createAgentTokenAction(_prev: CreateTokenState, form: Form
     refresh();
     return { status: "created", name: token.name, secret, mcpUrl: `${appOrigin()}/mcp` };
   } catch (e) {
-    if (!isCaldoError(e)) throw e;
+    if (!isOcaError(e)) throw e;
     const t = messages(await getLocale()).tokens;
     const missing = e.missing?.length
       ? t.fill(e.missing.map((f) => (f === "name" ? t.fieldName : t.fieldClient)))

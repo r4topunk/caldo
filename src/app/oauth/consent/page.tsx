@@ -36,7 +36,7 @@ export default function ConsentPage({ searchParams }: { searchParams: SearchPara
     <main className="consent">
       <div className="brand">
         <i aria-hidden />
-        Caldo
+        OCA
       </div>
       <Suspense fallback={<LoadingNote />}>
         <Consent searchParams={searchParams} />

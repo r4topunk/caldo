@@ -1,9 +1,9 @@
-/** MCP client config for the `caldo` server (streamable HTTP, bearer token). */
+/** MCP client config for the `oca` server (streamable HTTP, bearer token). */
 export function mcpConfigSnippet(mcpUrl: string, token: string): string {
   return JSON.stringify(
     {
       mcpServers: {
-        caldo: {
+        oca: {
           type: "http",
           url: mcpUrl,
           headers: { Authorization: `Bearer ${token}` },

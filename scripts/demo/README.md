@@ -6,7 +6,7 @@ against the fictional "Solar" demo org. Nothing here ships with the app, and no 
 ## TL;DR
 
 ```sh
-# 1. app + database running (pnpm dev on :3200, Postgres container "caldo-oss-postgres"), demo seeded
+# 1. app + database running (pnpm dev on :3200, Postgres container "oca-postgres"), demo seeded
 # 2. one-time tool install (separate from the app's package.json)
 cd scripts/demo && npm install && npx playwright install chromium && cd ../..
 # 3. record all six scenes on one fresh dataset
@@ -14,10 +14,10 @@ node scripts/demo/record.mjs --reset --final-reset
 ```
 
 `--reset` drops and re-seeds the database first (`db:migrate` + `db:seed:demo`) and sets every user's locale to `en`
-(the web UI follows the user's stored locale once signed in; the `caldo_locale` cookie alone is not enough).
+(the web UI follows the user's stored locale once signed in; the `oca_locale` cookie alone is not enough).
 `--final-reset` leaves the database in the initial demo state when it is done. Other flags: `--only 3,4` (scenes to record;
 the data must already be in the state the previous scenes leave), `--fps 12`, `--keep-video` (keeps the captured JPEG frames in `.work/`).
-Env: `CALDO_URL` (default `http://localhost:3200`), `PG_CONTAINER`, `FFMPEG`, `FRAMES_DIR` (review frames, default `.work/frames`).
+Env: `OCA_URL` (default `http://localhost:3200`), `PG_CONTAINER`, `PG_USER` and `PG_DB` (default `oca`), `FFMPEG`, `FRAMES_DIR` (review frames, default `.work/frames`).
 
 Scenes must be recorded in order 1 to 6 on one dataset: each continues from the state the previous one left (BIRCH-3 moves
 inbox -> doing -> done, SOLAR-3 gets a PR link then waits on SOLAR-4). Run long recordings in chunks if your shell has a command timeout
@@ -30,7 +30,7 @@ inbox -> doing -> done, SOLAR-3 gets a PR link then waits on SOLAR-4). Run long 
 | `scenes.json` | Storyboard data: id, output file, title, caption, target duration, person, start page, and the chat text for each scene. |
 | `record.mjs` | The runner. Mints credentials, warms every page (Next dev compiles on first hit), then per scene: opens the harness in Chromium, captures frames, makes the real MCP calls on cue and encodes the GIF. |
 | `harness.html` | Served by a Playwright route at `/__demo/harness.html` on the app origin, so its two iframes are same-origin with the app (cookies apply and highlights can read the app DOM). Left pane: neutral dark "your agent" chat replay. Right pane: the app. `?mode=ui` makes the app full-bleed with a visible cursor. |
-| `auth.ts` | Mints a signed `caldo_session` cookie or a personal MCP token for a seeded user without GitHub (refuses `NODE_ENV=production`). |
+| `auth.ts` | Mints a signed `oca_session` cookie or a personal MCP token for a seeded user without GitHub (refuses `NODE_ENV=production`). |
 
 ## How a scene runs
 

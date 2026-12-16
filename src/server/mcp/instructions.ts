@@ -24,7 +24,7 @@ export const ROUTINE = `Routine (what the person says -> tool calls; writes only
 - "check-in", "good morning", "what do I have today", "what is on my plate", "what is on my plate today" -> check_in; if yesterday_open is true, first offer to close the last worked day (ask which day if unsure; check_out {day}); then walk its lists, and after them pending (older requests and mentions that new_requests and mentions do not show); the person picks. attention_count is the number the person sees on My day in the app: say it, and if it is larger than what the lists show, the rest is in pending or in their own waiting and stale cards.
 - "what is in my inbox", "what else is on my plate" -> search_cards {owner: "me", status: "inbox"}; if total exceeds the cards shown, say so and narrow by project.
 - "I'm going to do X", "I'm doing X" -> search_cards {query, project}; if none fits, create_card {project, workstream?, title, status: "doing", done_when}.
-- "I made progress on X", "log it in caldo", "record this" -> log_update {ref, text, link?}.
+- "I made progress on X", "log it in oca", "record this" -> log_update {ref, text, link?}.
 - "let John know", "tag John on this" -> log_update {ref, text} with @john in text; mention people the person named, or people you proposed (see next line) and the person confirmed.
 - Suggest mentions: in any write that involves another person, propose in the same batch a log_update {ref, text} with @handle (the handle, not the name; the person must read the card's project), shown like any other write; the person decides. Cases: (1) a card goes to waiting because of a person; (2) a card is created for another person, or its owner changes to another person, or another person becomes a co-owner; (3) a card another person requested is done or discarded: mention the requester; (4) the definition, done_when or title of another person's card changes; (5) a card is moved to another project (create the new card there, discard the old one with reason "Moved to X-NN"): mention the old card's requester or owner. Never mention people not involved, nor on cards the person did not touch.
 - "the scope changed" -> update_card {ref, definition | done_when | title}.
@@ -70,7 +70,7 @@ export const ERROR_HANDLING = `Errors come as JSON {code, message, missing?}; th
 - not_found: wrong ref or project, or no access; search or ask. For a project the person does not belong to, list_projects shows whether they can join it.
 - forbidden: the person cannot do this on that card; say so, do not retry another way.`;
 
-export const SERVER_INSTRUCTIONS = `Caldo is the organization's shared board of cards. You propose writes; the person confirms.
+export const SERVER_INSTRUCTIONS = `OCA is the organization's shared board of cards. You propose writes; the person confirms.
 
 Rules:
 ${numberedRules}
@@ -85,7 +85,7 @@ ${CONFIRMATION_FORMAT}
 
 ${ERROR_HANDLING}`;
 
-export const CHECKIN_PROMPT = `Run my Caldo check-in.
+export const CHECKIN_PROMPT = `Run my OCA check-in.
 
 1. Call the check_in tool.
 2. Present the sections in order, skipping empty ones: new requests in my name, updates that mention me, updates on cards I follow, my cards in doing then todo, waiting cards whose recheck day arrived, stale doing cards (continue, wait or move back?).
@@ -103,7 +103,7 @@ export function checkoutPrompt(day?: string): string {
   const call = day
     ? `Call the check_out tool with day ${day}. Every write for that day passes on: "${day}".`
     : "Call the check_out tool.";
-  return `Run my Caldo check-out.
+  return `Run my OCA check-out.
 
 1. ${call}
 2. Summarize the day from the recorded events, by project and card, with the counts of done cards by size.

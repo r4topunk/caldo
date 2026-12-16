@@ -9,7 +9,7 @@ const pt = {
   common: {
     loading: "Carregando…",
     retry: "Tentar de novo",
-    serverDown: "O servidor do Caldo não respondeu.",
+    serverDown: "O servidor da OCA não respondeu.",
     copy: "Copiar",
     copied: "Copiado",
     you: "você",
@@ -57,10 +57,10 @@ const pt = {
   consent: {
     cantConnect: "Não foi possível conectar",
     back: (to: string) => `Voltar ao agente (${to})`,
-    retryHint: "Volte ao agente e tente conectar de novo pelo endereço do Caldo.",
+    retryHint: "Volte ao agente e tente conectar de novo pelo endereço da OCA.",
     autoRegistered: "registro automático",
-    title: (client: string) => `Conectar ${client} ao Caldo`,
-    wants: "quer ler os cards que você vê e registrar no Caldo em seu nome",
+    title: (client: string) => `Conectar ${client} à OCA`,
+    wants: "quer ler os cards que você vê e registrar na OCA em seu nome",
     eachRecord: "Cada registro aparece com",
     andAgentName: "e o nome do agente.",
     agent: "Agente",
@@ -70,7 +70,7 @@ const pt = {
     localWarn:
       "Este agente volta para um programa no seu computador. Só autorize se foi você que pediu a conexão agora.",
     noOrg:
-      "Sua conta ainda não faz parte de uma organização no Caldo. Peça a um admin para adicionar você e conecte de novo.",
+      "Sua conta ainda não faz parte de uma organização na OCA. Peça a um admin para adicionar você e conecte de novo.",
     approve: "Autorizar",
     deny: "Recusar",
     backToAgent: "Voltar ao agente",
@@ -83,7 +83,7 @@ const pt = {
   },
   connect: {
     title: "Conectar seu agente",
-    sub: "é por ele que você escreve no Caldo",
+    sub: "é por ele que você escreve na OCA",
     connected: (client: string) => `${client} conectado`,
     used: (when: string) => `usado ${when}. Diga`,
     toYourAgent: "ao seu agente.",
@@ -97,7 +97,7 @@ const pt = {
   },
   agents: {
     title: "Agentes",
-    sub: "como você escreve no Caldo",
+    sub: "como você escreve na OCA",
     connectedGroup: "Conectados",
     connectOther: "Conectar outro agente",
     stepByStep: "Passo a passo por cliente →",
@@ -136,7 +136,7 @@ const pt = {
     title: "Configurações",
     sub: "valem só para você",
     language: "Idioma",
-    languageHint: "O idioma da interface do Caldo. As mensagens do agente não mudam.",
+    languageHint: "O idioma da interface da OCA. As mensagens do agente não mudam.",
   },
   say: {
     tellAgent: "Diga ao seu agente",
@@ -264,8 +264,8 @@ const pt = {
     people: "Pessoas",
     filterBy: (name: string) => `Filtrar por ${name}`,
     firstTitle: (week: boolean) => `Nenhum card se moveu ${week ? "nesta semana" : "hoje"}`,
-    firstIntro: "O feed mostra o que você e seu agente registram pelo Caldo. Para começar:",
-    firstConnect: "Conecte seu agente ao Caldo em",
+    firstIntro: "O feed mostra o que você e seu agente registram pela OCA. Para começar:",
+    firstConnect: "Conecte seu agente à OCA em",
     agents: "Agentes",
     firstAsk: "Peça ao agente",
     firstAskEnd: "para começar o dia.",
@@ -279,7 +279,7 @@ const en: Messages = {
   common: {
     loading: "Loading…",
     retry: "Try again",
-    serverDown: "The Caldo server did not respond.",
+    serverDown: "The OCA server did not respond.",
     copy: "Copy",
     copied: "Copied",
     you: "you",
@@ -327,10 +327,10 @@ const en: Messages = {
   consent: {
     cantConnect: "Could not connect",
     back: (to) => `Back to the agent (${to})`,
-    retryHint: "Go back to the agent and connect again with the Caldo address.",
+    retryHint: "Go back to the agent and connect again with the OCA address.",
     autoRegistered: "automatic registration",
-    title: (client) => `Connect ${client} to Caldo`,
-    wants: "wants to read the cards you see and record in Caldo on your behalf",
+    title: (client) => `Connect ${client} to OCA`,
+    wants: "wants to read the cards you see and record in OCA on your behalf",
     eachRecord: "Each record shows",
     andAgentName: "and the agent's name.",
     agent: "Agent",
@@ -340,7 +340,7 @@ const en: Messages = {
     localWarn:
       "This agent returns to a program on your computer. Only authorize it if you asked for this connection just now.",
     noOrg:
-      "Your account is not part of an organization in Caldo yet. Ask an admin to add you, then connect again.",
+      "Your account is not part of an organization in OCA yet. Ask an admin to add you, then connect again.",
     approve: "Authorize",
     deny: "Decline",
     backToAgent: "Back to the agent",
@@ -353,7 +353,7 @@ const en: Messages = {
   },
   connect: {
     title: "Connect your agent",
-    sub: "it is how you write to Caldo",
+    sub: "it is how you write to OCA",
     connected: (client) => `${client} connected`,
     used: (when) => `used ${when}. Say`,
     toYourAgent: "to your agent.",
@@ -367,7 +367,7 @@ const en: Messages = {
   },
   agents: {
     title: "Agents",
-    sub: "how you write to Caldo",
+    sub: "how you write to OCA",
     connectedGroup: "Connected",
     connectOther: "Connect another agent",
     stepByStep: "Step by step per client →",
@@ -406,7 +406,7 @@ const en: Messages = {
     title: "Settings",
     sub: "they apply to you only",
     language: "Language",
-    languageHint: "The language of the Caldo interface. The agent's messages do not change.",
+    languageHint: "The language of the OCA interface. The agent's messages do not change.",
   },
   say: {
     tellAgent: "Tell your agent",
@@ -531,8 +531,8 @@ const en: Messages = {
     people: "People",
     filterBy: (name) => `Filter by ${name}`,
     firstTitle: (week) => `No card moved ${week ? "this week" : "today"}`,
-    firstIntro: "The feed shows what you and your agent record through Caldo. To start:",
-    firstConnect: "Connect your agent to Caldo in",
+    firstIntro: "The feed shows what you and your agent record through OCA. To start:",
+    firstConnect: "Connect your agent to OCA in",
     agents: "Agents",
     firstAsk: "Ask the agent for",
     firstAskEnd: "to start the day.",
@@ -547,7 +547,7 @@ export function messages(locale: Locale): Messages {
   return MESSAGES[locale];
 }
 
-/** "Atividade · Caldo": a page title. */
+/** "Atividade · OCA": a page title. */
 export function pageTitle(locale: Locale, key: keyof Messages["meta"]): string {
-  return `${MESSAGES[locale].meta[key]} · Caldo`;
+  return `${MESSAGES[locale].meta[key]} · OCA`;
 }

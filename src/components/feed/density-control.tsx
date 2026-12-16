@@ -24,7 +24,7 @@ const DensityContext = createContext<DensityState>({ density: "comfortable", set
  * on the client (no server round trip) inside a view transition, so the rows glide to their new
  * layout. React's <ViewTransition> only animates rows whose own DOM changed, and a density change
  * only flips the wrapper's attribute, so this one transition is started by hand: while it runs the
- * wrapper's `data-vt` names every row (caldo.css), with the same classes as a filter change.
+ * wrapper's `data-vt` names every row (oca.css), with the same classes as a filter change.
  */
 export function DensityProvider({ initial, children }: { initial: Density; children: ReactNode }) {
   const [density, setState] = useState<Density>(initial);

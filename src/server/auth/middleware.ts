@@ -2,7 +2,7 @@
  * Request authentication for every Hono route file.
  *
  * Two credentials resolve to the same `Actor` ({ userId, organizationId, client }):
- * - `Authorization: Bearer caldo_pat_…` (agents): client = the token's client_label.
+ * - `Authorization: Bearer oca_pat_…` (agents): client = the token's client_label.
  * - the signed session cookie (web): client = "web".
  *
  * Usage in a route file:
@@ -52,7 +52,7 @@ export function getRequestDb(c: Context): Db {
 
 function unauthorized(c: Context) {
   return c.json(
-    { code: "forbidden", message: "Sign in or send a valid token (Authorization: Bearer caldo_pat_…)." },
+    { code: "forbidden", message: "Sign in or send a valid token (Authorization: Bearer oca_pat_…)." },
     401,
   );
 }

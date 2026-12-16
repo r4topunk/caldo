@@ -1,7 +1,7 @@
 /**
  * Builds the MCP server for one request (stateless). Uses the SDK's low-level `Server` instead of
  * `McpServer` because `McpServer` validates tool input itself and answers with its own text error;
- * Caldo must answer invalid input with the spec error JSON `{ code, message, missing? }`.
+ * OCA must answer invalid input with the spec error JSON `{ code, message, missing? }`.
  */
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
@@ -16,12 +16,12 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { DaySchema, parseInput } from "@/contracts";
-import { isCaldoError, type CaldoErrorBody } from "@/domain/errors";
+import { isOcaError, type OcaErrorBody } from "@/domain/errors";
 import type { Ctx } from "@/services/context";
 import { CHECKIN_PROMPT, checkoutPrompt, SERVER_INSTRUCTIONS } from "./instructions";
 import { TOOLS, TOOLS_BY_NAME } from "./tools";
 
-export const SERVER_INFO = { name: "caldo", version: "0.1.0" } as const;
+export const SERVER_INFO = { name: "oca", version: "0.1.0" } as const;
 
 const INTERNAL_ERROR_MESSAGE = "Internal server error. Try again in a moment.";
 
@@ -33,7 +33,7 @@ function jsonSchema(schema: z.ZodType, io: "input" | "output") {
 }
 
 /** A tool error result whose text is exactly the spec error JSON. */
-export function toolError(body: CaldoErrorBody): CallToolResult {
+export function toolError(body: OcaErrorBody): CallToolResult {
   return { isError: true, content: [{ type: "text", text: JSON.stringify(body) }] };
 }
 
@@ -92,7 +92,7 @@ export function createMcpServer(ctx: Ctx): Server {
         content: [{ type: "text", text: def.summarize(output) }],
       };
     } catch (error) {
-      if (isCaldoError(error)) return toolError(error.toJSON());
+      if (isOcaError(error)) return toolError(error.toJSON());
       console.error(
         JSON.stringify({
           level: "error",

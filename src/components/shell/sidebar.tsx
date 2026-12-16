@@ -56,7 +56,7 @@ function Item({
 /**
  * App shell sidebar (app-v3.html, A1). Pure markup: `ActiveSidebar` passes the current path;
  * the Suspense fallback passes `data = null` (no counts, projects or viewer yet).
- * Collapses to an icon rail under 900px (caldo.css).
+ * Collapses to an icon rail under 900px (oca.css).
  */
 export function Sidebar({
   data,
@@ -73,8 +73,8 @@ export function Sidebar({
   const agentLabel = agent ? m.connected(clientName(agent.client_label, locale)) : m.connectAgent;
   return (
     <aside className="side" aria-label={m.nav} data-pending={data ? undefined : ""}>
-      <Link href="/feed" className="brand" aria-label={`Caldo${data ? `, ${data.organization.name}` : ""}`}>
-        caldo<i aria-hidden="true" />
+      <Link href="/feed" className="brand" aria-label={`OCA${data ? `, ${data.organization.name}` : ""}`}>
+        oca<i aria-hidden="true" />
         {data ? <span>{data.organization.name}</span> : null}
       </Link>
       <Link href="/cards" className="find" title={m.findCards}>

@@ -1,7 +1,7 @@
 import { CheckIcon } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
-import { SayToAgent } from "@/components/ui-caldo";
+import { SayToAgent } from "@/components/ui-oca";
 import type { CardCitation, CardPageResponse, FeedCardEvent, LinkChip as LinkChipData } from "@/contracts";
 import { describeLink } from "@/domain/link";
 import { cn } from "@/lib/utils";

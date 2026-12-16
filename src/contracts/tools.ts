@@ -291,7 +291,7 @@ export const OBJECTIVE_TOOLS = {
   review_objectives: { input: ReviewObjectivesInput, output: ReviewObjectivesOutput },
 } as const;
 
-/** Project directory tools (spec "Project directory", CALDO-48). */
+/** Project directory tools (spec "Project directory"). */
 export const PROJECT_TOOLS = {
   list_projects: { input: ListProjectsInput, output: ListProjectsOutput },
   join_project: { input: JoinProjectInput, output: ProjectMembershipOutput },

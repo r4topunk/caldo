@@ -13,7 +13,7 @@ import { DaySkeleton, TeamSkeleton } from "@/components/me/skeletons";
 import { meWords } from "@/components/me/words";
 import { ProjectSkeleton } from "@/components/project/project-view";
 import { Sidebar } from "@/components/shell/sidebar";
-import { PageHead } from "@/components/ui-caldo";
+import { PageHead } from "@/components/ui-oca";
 import { useCookieLocale } from "@/i18n/client";
 import { messages } from "@/i18n/messages";
 

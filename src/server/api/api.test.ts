@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AttentionResponse,
   CardSchema,
-  CaldoErrorSchema,
+  OcaErrorSchema,
   CheckInOutput,
   CheckOutOutput,
   CreateTokenOutput,
@@ -72,7 +72,7 @@ async function createSolarCard(title = "Publicar post do lançamento") {
 
 async function expectError(res: Response, status: number, code: string) {
   expect(res.status).toBe(status);
-  const body = CaldoErrorSchema.parse(await res.json());
+  const body = OcaErrorSchema.parse(await res.json());
   expect(body.code).toBe(code);
   return body;
 }
@@ -113,7 +113,7 @@ describe("authentication", () => {
   ])("%s %s without credentials is 401", async (method, path) => {
     const res = await send(path, { method });
     expect(res.status).toBe(401);
-    expect(CaldoErrorSchema.parse(await res.json()).code).toBe("forbidden");
+    expect(OcaErrorSchema.parse(await res.json()).code).toBe("forbidden");
   });
 
   it("records the token's client label on events", async () => {

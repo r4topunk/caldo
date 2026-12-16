@@ -12,7 +12,7 @@ import { TokenList } from "@/components/agents/lists";
 import { AgentBadge, Avatar, ProjectMark } from "@/components/feed/marks";
 import { clientName } from "@/components/shell/client-name";
 import { CreateTokenForm } from "@/components/tokens/create-token-form";
-import { GroupHeader, TableShell } from "@/components/ui-caldo";
+import { GroupHeader, TableShell } from "@/components/ui-oca";
 import type { Locale } from "@/i18n/locale";
 import { ActionForm, AutoSelect, ProjectPicker, Select, SubmitButton } from "./forms";
 import { adminWords } from "./words";

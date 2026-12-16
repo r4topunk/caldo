@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caldo Documento</title>
+<title>OCA Documento</title>
 <style>
 /*
  * Direction A "Documento", explored for a heavy day (60+ moments). The rule this mock tests:
@@ -290,14 +290,14 @@ h1 { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.01e
 <div class="ds" id="ds" data-group="time" data-density="comfy">
   <div class="app">
     <aside class="sb">
-      <div class="brandl"><span class="lg">C</span><span>Caldo</span></div>
+      <div class="brandl"><span class="lg">C</span><span>OCA</span></div>
       <a class="nv on" href="#"><i data-lucide="activity"></i><span class="lbl">Atividade</span></a>
       <a class="nv" href="#"><i data-lucide="bot"></i><span class="lbl">Agentes</span></a>
       <a class="nv" href="#"><i data-lucide="settings-2"></i><span class="lbl">Administração</span></a>
       <div class="sec">Projetos</div>
       <a class="nv" href="#"><span class="pm">K</span><span class="lbl">Kite</span><span class="n">16</span></a>
       <a class="nv" href="#"><span class="pm">S</span><span class="lbl">Sage</span><span class="n">32</span></a>
-      <a class="nv" href="#"><span class="pm">C</span><span class="lbl">Caldo</span><span class="n">5</span></a>
+      <a class="nv" href="#"><span class="pm">C</span><span class="lbl">OCA</span><span class="n">5</span></a>
     </aside>
     <main>
       <div class="wrap">
@@ -327,7 +327,7 @@ h1 { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.01e
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script>
 const ME = "ralfdev";
-const PROJ = { K: "Kite", S: "Sage", C: "Caldo" };
+const PROJ = { K: "Kite", S: "Sage", C: "OCA" };
 const PEOPLE = { Ana: ["AN", "#8a6f5a"], Bruno: ["BR", "#4f6b8a"], Carla: ["CA", "#5d7a55"], Vito: ["VL", "#7a5a86"], você: ["R", "var(--brand)"] };
 const KIND = {
   done: { cls: "done", icon: "check", label: "Concluiu", plural: "concluídos" },
@@ -359,13 +359,13 @@ const today = [
   { t: "18:04", p: "S", who: "Carla", k: "upd", title: "Atualizar iOS na App Store", det: "A issue #57 (prints de iPhone e iPad e notas de versão) faz parte desta publicação.", lk: [ISS("mobileapp", 57)], u: 1 },
   { t: "18:04", p: "S", who: "Carla", k: "new", title: "Reduzir vídeo do login", det: "", u: 1 },
   { t: "17:34", p: "K", who: "Vito", k: "req", to: "você", title: "Configurar portal da Kite", det: "", u: 1 },
-  { t: "17:34", p: "C", who: "Vito", k: "req", to: "você", title: "Fazer onboarding no Caldo", det: "", u: 1 },
+  { t: "17:34", p: "C", who: "Vito", k: "req", to: "você", title: "Fazer onboarding na OCA", det: "", u: 1 },
   { seen: 1 },
   { t: "17:12", p: "K", who: "Ana", k: "doing", title: "Aceitar histórico parcial (TRON 429)", det: "Pronto quando uma chain com erro ou 429 no histórico não derruba a atualização das outras." },
   { t: "16:40", p: "S", who: "Vito", k: "wait", title: "Publicar build Android", det: "Esperando a Carla decidir a versão do SDK · revê em 21/11" },
 ];
 const yesterday = [
-  { t: "21:02", p: "C", who: "você", k: "done", title: "Agrupar feed em momentos", det: "Rajadas de 30 eventos viram poucas linhas; a importação fica de fora.", lk: [PR("caldo", 41)] },
+  { t: "21:02", p: "C", who: "você", k: "done", title: "Agrupar feed em momentos", det: "Rajadas de 30 eventos viram poucas linhas; a importação fica de fora.", lk: [PR("oca", 41)] },
   { t: "19:10", p: "K", who: "Bruno", k: "done", title: "Testar PR #709 na Kite", det: "34/34 em firmware 7.16.0.", lk: [PR("kite-app", 709)] },
   { t: "15:22", p: "S", who: "Carla", k: "upd", title: "Atualizar iOS na App Store", det: "Prints novos enviados, falta a nota de versão." },
   { t: "11:05", p: "K", who: "Ana", k: "wait", title: "Publicar release 7.9", det: "Esperando a loja aprovar · revê em 22/11" },

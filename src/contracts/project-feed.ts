@@ -69,7 +69,7 @@ const FieldValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 
 const EventBase = z.object({
   id: z.uuid(),
-  at: TimestampSchema.describe("When it was recorded in Caldo."),
+  at: TimestampSchema.describe("When it was recorded in OCA."),
   on: DaySchema.describe("Day the work happened; earlier than the day of at when told late."),
   actor: PersonSchema,
   client: z.string(),

@@ -9,7 +9,7 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "pt";
 
 /** Mirror of the user's choice, readable by client components (skeletons, error boundaries). */
-export const LOCALE_COOKIE = "caldo_locale";
+export const LOCALE_COOKIE = "oca_locale";
 export const LOCALE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**

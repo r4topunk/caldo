@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import "./caldo.css";
+import "./oca.css";
 
 export const metadata: Metadata = {
-  title: "Caldo",
+  title: "OCA",
   description: "Coordenação entre pessoas e agentes.",
 };
 
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
  */
 const NO_SCRIPT_CSS = `
 @layer base { body > div[hidden][id^="S:"] { display: block !important; } }
-.caldo:has(> aside.side[data-pending]) { display: block; min-height: 0; }
-.caldo > aside.side[data-pending], main:has(> .scr > [aria-busy="true"]), [aria-busy="true"] { display: none; }
+.oca:has(> aside.side[data-pending]) { display: block; min-height: 0; }
+.oca > aside.side[data-pending], main:has(> .scr > [aria-busy="true"]), [aria-busy="true"] { display: none; }
 body > div[hidden][id^="S:"]:has(> aside.side) { order: -1; }
 body > div[hidden][id^="S:"] > aside.side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); }
 body > div[hidden][id^="S:"]:not(:has(> aside.side)) { width: 100%; max-width: 1080px; margin: 0 auto; padding: 26px 16px 64px; }

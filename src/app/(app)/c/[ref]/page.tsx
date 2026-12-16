@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/app/_lib/session";
 import { CardFallback } from "@/components/fallbacks";
 import { CardPage } from "@/components/feed/card-page";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { getCardPage } from "@/services/card-page";
@@ -27,7 +27,7 @@ async function CardContent({ params }: { params: PageProps<"/c/[ref]">["params"]
   const { ctx } = await requireUser();
   const { ref } = await params;
   const data = await getCardPage(ctx, { ref: decodeURIComponent(ref) }).catch((e: unknown) => {
-    if (isCaldoError(e) && e.code === "not_found") notFound();
+    if (isOcaError(e) && e.code === "not_found") notFound();
     throw e;
   });
   return <CardPage data={data} locale={await getLocale()} />;

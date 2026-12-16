@@ -11,7 +11,7 @@ export function protectedResourceMetadata(issuer: string) {
     resource: mcpResource(issuer),
     authorization_servers: [issuer],
     bearer_methods_supported: ["header"],
-    resource_name: "Caldo",
+    resource_name: "OCA",
   };
 }
 

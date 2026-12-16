@@ -5,7 +5,7 @@ import { type CardsState, cardsQuery, parseCardsParams } from "@/components/card
 import { CardsView } from "@/components/cards/cards-view";
 import { CardsFallback } from "@/components/fallbacks";
 import type { CardQueryResponse } from "@/contracts";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { queryCards } from "@/services/card-query";
@@ -41,7 +41,7 @@ async function load(ctx: Ctx, state: CardsState): Promise<{ data: CardQueryRespo
   try {
     return { data: await queryCards(ctx, cardsQuery(state)), state };
   } catch (e) {
-    if (!isCaldoError(e) || e.code !== "not_found") throw e;
+    if (!isOcaError(e) || e.code !== "not_found") throw e;
   }
   const loose: CardsState = { ...state, project: null, workstream: null, owner: null, requester: null };
   const all = await queryCards(ctx, cardsQuery(loose));
@@ -54,7 +54,7 @@ async function load(ctx: Ctx, state: CardsState): Promise<{ data: CardQueryRespo
     return { data: await queryCards(ctx, cardsQuery(valid)), state: valid };
   } catch (e) {
     // An unknown workstream of a valid project: keep the project, drop the workstream.
-    if (!isCaldoError(e) || e.code !== "not_found" || !valid.workstream) throw e;
+    if (!isOcaError(e) || e.code !== "not_found" || !valid.workstream) throw e;
   }
   const noWorkstream: CardsState = { ...valid, workstream: null };
   return { data: await queryCards(ctx, cardsQuery(noWorkstream)), state: noWorkstream };

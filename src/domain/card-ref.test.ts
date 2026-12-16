@@ -10,12 +10,12 @@ describe("splitCardRefs", () => {
   });
 
   it("keeps the sentence punctuation out of the ref", () => {
-    expect(refs("depende do CALDO-43.")).toEqual(["CALDO-43"]);
-    expect(splitCardRefs("ver CALDO-43.")).toEqual(["ver ", { ref: "CALDO-43" }, "."]);
+    expect(refs("depende do OCA-43.")).toEqual(["OCA-43"]);
+    expect(splitCardRefs("ver OCA-43.")).toEqual(["ver ", { ref: "OCA-43" }, "."]);
   });
 
   it("joins back to the original text", () => {
-    const text = "Movido para GROVE-34 (era SOLAR-1). https://x.com/c/GROVE-34 e `CALDO-1` fim";
+    const text = "Movido para GROVE-34 (era SOLAR-1). https://x.com/c/GROVE-34 e `OCA-1` fim";
     expect(join(splitCardRefs(text))).toBe(text);
   });
 
@@ -25,7 +25,7 @@ describe("splitCardRefs", () => {
   });
 
   it("ignores refs inside URLs", () => {
-    expect(refs("https://caldo.example.com/c/GROVE-34 e http://a.com/?ref=SOLAR-1")).toEqual([]);
+    expect(refs("https://oca.example.com/c/GROVE-34 e http://a.com/?ref=SOLAR-1")).toEqual([]);
     expect(refs("ver www.x.com/GROVE-34 mas GROVE-35 sim")).toEqual(["GROVE-35"]);
   });
 
@@ -50,13 +50,13 @@ describe("splitCardRefs", () => {
     expect(refs("PR https://github.com/o/r/pull/1 resolve GROVE-34")).toEqual(["GROVE-34"]);
   });
 
-  it("caps the number to what card.number (int4) holds: no leading zero, at most 9 digits (CALDO-43)", () => {
+  it("caps the number to what card.number (int4) holds: no leading zero, at most 9 digits", () => {
     expect(refs("ID-99999999999 SOLAR-2147483648 SOLAR-007 SOLAR-0")).toEqual([]);
     expect(refs("SOLAR-999999999 e SOLAR-1")).toEqual(["SOLAR-999999999", "SOLAR-1"]);
   });
 });
 
-describe("splitCardRefs: objective refs (CALDO-41)", () => {
+describe("splitCardRefs: objective refs", () => {
   it("marks SOLAR-O1 as an objective ref with the same boundaries as cards", () => {
     expect(splitCardRefs("avança SOLAR-O1 via SOLAR-56.")).toEqual([
       "avança ",
@@ -70,7 +70,7 @@ describe("splitCardRefs: objective refs (CALDO-41)", () => {
 });
 
 describe("parseCardRef", () => {
-  it("splits slug and number, refusing numbers outside a positive int4 (CALDO-43)", () => {
+  it("splits slug and number, refusing numbers outside a positive int4", () => {
     expect(parseCardRef(" solar-42 ")).toEqual({ slug: "solar", number: 42 });
     expect(parseCardRef("SOLAR-2147483647")).toEqual({ slug: "SOLAR", number: 2147483647 });
     expect(parseCardRef("SOLAR-2147483648")).toBeNull();

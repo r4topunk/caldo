@@ -1,4 +1,4 @@
-# Caldo
+# OCA
 
 Human-agent coordination app. People talk to their own agent, the agent proposes writes through MCP, the person confirms, the board updates. Read `README.md`, then `docs/03-spec.md` (the spec; wins over the other docs).
 
@@ -30,16 +30,16 @@ pnpm dev
 ```
 
 1. Sign in with GitHub at http://localhost:3000 (it lands on `/feed`). The first login whose GitHub login matches `admin.handle` in `seed.json` attaches to the seeded admin.
-2. Connect an agent with OAuth: give the client the address and sign in with GitHub when it asks. For Claude Code: `claude mcp add --scope user --transport http caldo http://localhost:3000/mcp && claude mcp login caldo` (opens the browser). Per-client steps are on http://localhost:3000/connect; the sidebar links there while the person has no agent connected.
+2. Connect an agent with OAuth: give the client the address and sign in with GitHub when it asks. For Claude Code: `claude mcp add --scope user --transport http oca http://localhost:3000/mcp && claude mcp login oca` (opens the browser). Per-client steps are on http://localhost:3000/connect; the sidebar links there while the person has no agent connected.
 3. Headless agents and scripts use a personal token instead: create one under Tokens at http://localhost:3000/settings/agents (shown once; copy it), then configure the client (replace the placeholder, never paste a real token into a file in the repo):
 
 ```json
 {
   "mcpServers": {
-    "caldo": {
+    "oca": {
       "type": "http",
       "url": "http://localhost:3000/mcp",
-      "headers": { "Authorization": "Bearer [CALDO_TOKEN]" }
+      "headers": { "Authorization": "Bearer [OCA_TOKEN]" }
     }
   }
 }
@@ -71,9 +71,9 @@ src/i18n/      locale.ts (Locale, cookie, parseLocale), server.ts (getLocale: us
 src/contracts/ Zod schemas shared by REST and MCP
 src/server/api/openapi.ts  OpenAPI 3.1 for the read-only GET routes, served at /api/v1/openapi.json; add a new GET route to DOCUMENTED_ROUTES or UNDOCUMENTED_GET_ROUTES (openapi.test.ts enforces it)
 src/server/    mcp/instructions.ts holds every agent-facing text (rules, routine, confirmation format, error handling, prompts; no client-side skill); app.ts composes api/ (/api/v1), mcp/ (/mcp), auth/ (/auth), oauth/ (/oauth and /.well-known); handlers.ts adapts to Next
-src/app/       Next pages; api/v1, mcp, auth, oauth and .well-known catch-all route.ts files mount the Hono app; oauth/consent is the consent page; (app)/layout.tsx is the sidebar shell; caldo.css holds every app-v3 class
+src/app/       Next pages; api/v1, mcp, auth, oauth and .well-known catch-all route.ts files mount the Hono app; oauth/consent is the consent page; (app)/layout.tsx is the sidebar shell; oca.css holds every app-v3 class
 src/components/shell/     sidebar.tsx (markup + activeItem), active-sidebar.tsx (aria-current via usePathname), client-name.ts
-src/components/ui-caldo/  shared screen pieces: PageHead, Panel, Group/GroupHeader, OpenCardRow, Tabs (URL param), TableShell, SayToAgent
+src/components/ui-oca/  shared screen pieces: PageHead, Panel, Group/GroupHeader, OpenCardRow, Tabs (URL param), TableShell, SayToAgent
 src/components/feed/      activity timeline (/feed) and card page, marks (Avatar, ProjectMark), StatusMark/StatusChip
 src/components/{me,project,projects,cards,admin,agents}/  one folder per screen (Meu dia + Time, Projeto, Projetos, Cards, Administração, Agentes)
 src/components/ui/  ShadCN components

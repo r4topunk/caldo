@@ -2,7 +2,7 @@
  * MCP endpoint, mounted at /mcp by app.ts. Streamable HTTP, stateless: every POST builds a fresh
  * server and transport for the authenticated actor and answers with plain JSON (no session, no SSE).
  * Agents authenticate with an OAuth access token issued by /oauth/token for this resource (A4) or a
- * personal token (`caldo_pat_…`, for scripts and headless agents); cookies are refused. Without a
+ * personal token (`oca_pat_…`, for scripts and headless agents); cookies are refused. Without a
  * valid credential the answer is 401 with `WWW-Authenticate` pointing at the resource metadata.
  */
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -29,7 +29,7 @@ export { TOOLS } from "./tools";
 const UNAUTHORIZED = {
   code: "forbidden",
   message:
-    "Connect the agent through the /mcp address and sign in with GitHub, or send a personal token (Authorization: Bearer caldo_pat_…).",
+    "Connect the agent through the /mcp address and sign in with GitHub, or send a personal token (Authorization: Bearer oca_pat_…).",
 } as const;
 
 /** APP_URL when set; the request origin only where no env exists (unit tests of the bare app). */

@@ -1,5 +1,5 @@
 {
-  "name": "caldo-demo-recorder",
+  "name": "oca-demo-recorder",
   "private": true,
   "type": "module",
   "description": "Local tooling that records the README GIFs. Not part of the app.",

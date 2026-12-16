@@ -3,8 +3,8 @@
  */
 import { requireEnv } from "@/lib/env";
 
-export const SESSION_COOKIE = "caldo_session";
-export const STATE_COOKIE = "caldo_oauth_state";
+export const SESSION_COOKIE = "oca_session";
+export const STATE_COOKIE = "oca_oauth_state";
 export const STATE_TTL_SECONDS = 10 * 60;
 /** Where the browser lands after logging in. */
 export const AFTER_LOGIN_PATH = "/feed";

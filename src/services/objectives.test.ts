@@ -580,7 +580,7 @@ describe("web read models", () => {
     expect((await getCardPage(as("viewer"), { ref: plain.ref })).objective).toBeNull();
   });
 
-  it("card page says whether the project has or had objectives (CALDO-41 UI)", async () => {
+  it("card page says whether the project has or had objectives", async () => {
     const before = await createCard(as("member"), { project: "solar", title: "Antes dos objetivos" });
     expect((await getCardPage(as("viewer"), { ref: before.ref })).project_has_objectives).toBe(false);
     expect((await getCardPage(as("viewer"), { ref: before.ref })).project_has_active_objectives).toBe(false);

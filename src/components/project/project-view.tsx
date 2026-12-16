@@ -10,7 +10,7 @@ import { StatusMark } from "@/components/feed/status-mark";
 import { relativeTime } from "@/components/feed/format";
 import { describeLink } from "@/domain/link";
 import { feedWords, localParts } from "@/components/feed/words";
-import { Group, OpenCardRow, PageHead, TableShell, Tabs } from "@/components/ui-caldo";
+import { Group, OpenCardRow, PageHead, TableShell, Tabs } from "@/components/ui-oca";
 import { PROJECT_DONE_WEEKS_DEFAULT, PROJECT_OPEN_GROUPS } from "@/contracts";
 import type { Locale } from "@/i18n/locale";
 import { cn } from "@/lib/utils";

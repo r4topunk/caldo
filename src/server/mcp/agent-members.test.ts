@@ -40,7 +40,7 @@ async function connect(token: string): Promise<Client> {
     fetch: async (url, init) => app.request(String(url), init),
     requestInit: { headers: { Authorization: `Bearer ${token}` } },
   });
-  const client = new Client({ name: "caldo-test", version: "0.0.0" });
+  const client = new Client({ name: "oca-test", version: "0.0.0" });
   await client.connect(transport);
   clients.push(client);
   return client;

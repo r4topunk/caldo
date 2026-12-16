@@ -73,7 +73,7 @@ describe("eventPhrase: every kind, past tense, matching the mock", () => {
     expect(say(f("co_owners", ""))).toBe("tirou os co-responsáveis");
   });
 
-  it("phrases linking and unlinking an objective (CALDO-41)", () => {
+  it("phrases linking and unlinking an objective", () => {
     const o = (before: string | null, after: string | null): FeedCardEvent => ({
       ...base,
       kind: "field_changed",

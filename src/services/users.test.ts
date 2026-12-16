@@ -27,7 +27,7 @@ describe("findOrCreateGithubUser", () => {
     expect(again).toMatchObject({ outcome: "existing", user: { id: seeded.user.id } });
   });
 
-  it("fills the display name from GitHub only while it is the handle, keeps a name set in Caldo, refreshes the avatar", async () => {
+  it("fills the display name from GitHub only while it is the handle, keeps a name set in OCA, refreshes the avatar", async () => {
     const first = await findOrCreateGithubUser(db, {
       id: 101,
       login: "ralf",

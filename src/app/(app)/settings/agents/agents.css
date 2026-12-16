@@ -1,4 +1,4 @@
-/* Agentes screen additions on top of caldo.css (semantic tokens only). */
+/* Agentes screen additions on top of oca.css (semantic tokens only). */
 .agents .panel + .panel { margin-top: 8px; }
 .agents .token-new .filt { margin-top: 0; }
 .agents .token-new .note:first-child { margin-top: 0; }

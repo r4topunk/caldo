@@ -1,4 +1,4 @@
-/* Projeto screen (/p/[slug]) additions to caldo.css. Semantic tokens only. */
+/* Projeto screen (/p/[slug]) additions to oca.css. Semantic tokens only. */
 .prj-more a,
 a.prj-link { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; border-radius: 2px; }
 .stat .seg.prj-seg { margin-left: 0; }

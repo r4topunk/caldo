@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { TimestampSchema } from "./common";
 
-export const TOKEN_PREFIX = "caldo_pat_";
+export const TOKEN_PREFIX = "oca_pat_";
 
 export const ClientLabelSchema = z
   .string()

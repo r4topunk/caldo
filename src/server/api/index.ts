@@ -55,7 +55,7 @@ export const api = new Hono<AuthEnv>();
 
 api.onError(onApiError);
 
-api.get("/health", (c) => c.json({ ok: true, service: "caldo" }));
+api.get("/health", (c) => c.json({ ok: true, service: "oca" }));
 
 // Public, like /health: describes the read-only routes, holds no data.
 api.get("/openapi.json", (c) => c.json(buildOpenApiDocument()));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CaldoError } from "./errors";
+import { OcaError } from "./errors";
 import {
   addDays,
   businessDaysBetween,
@@ -33,7 +33,7 @@ describe("todayIn / dayIn", () => {
   });
 
   it("rejects an unknown timezone", () => {
-    expect(() => todayIn("Mars/Base", new Date())).toThrow(CaldoError);
+    expect(() => todayIn("Mars/Base", new Date())).toThrow(OcaError);
   });
 });
 

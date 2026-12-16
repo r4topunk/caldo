@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { PeopleResponse } from "@/contracts";
 import { AgentBadge, Avatar, ProjectMark } from "@/components/feed/marks";
-import { PageHead, TableShell } from "@/components/ui-caldo";
+import { PageHead, TableShell } from "@/components/ui-oca";
 import type { Locale } from "@/i18n/locale";
 import { meWords } from "./words";
 

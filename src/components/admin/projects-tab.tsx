@@ -12,7 +12,7 @@ import {
 } from "@/app/(app)/admin/actions";
 import type { AdminProject, AdminWorkstream, ProjectMembersOutput } from "@/contracts";
 import { AgentBadge, Avatar, AvatarStack, ProjectMark } from "@/components/feed/marks";
-import { TableShell } from "@/components/ui-caldo";
+import { TableShell } from "@/components/ui-oca";
 import type { Locale } from "@/i18n/locale";
 import { ActionForm, AutoSelect, Select, SubmitButton } from "./forms";
 import { adminWords } from "./words";

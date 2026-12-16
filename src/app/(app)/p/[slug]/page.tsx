@@ -5,7 +5,7 @@ import { requireUser } from "@/app/_lib/session";
 import { ProjectFallback } from "@/components/fallbacks";
 import { ProjectView } from "@/components/project/project-view";
 import { parseProjectParams } from "@/components/project/words";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { getProjectPage } from "@/services/project-page";
@@ -46,7 +46,7 @@ async function ProjectContent({ params, searchParams }: { params: Params; search
     workstream: state.workstream,
     objective: state.objective,
   }).catch((e: unknown) => {
-    if (isCaldoError(e) && (e.code === "not_found" || e.code === "invalid_value")) notFound();
+    if (isOcaError(e) && (e.code === "not_found" || e.code === "invalid_value")) notFound();
     throw e;
   });
   return <ProjectView data={data} query={query} now={new Date()} locale={await getLocale()} />;

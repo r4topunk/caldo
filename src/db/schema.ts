@@ -274,7 +274,7 @@ export const apiToken = pgTable("api_token", {
   name: text().notNull(),
   /** SHA-256 of the plaintext token; the plaintext is shown once and never stored. */
   tokenHash: text().notNull().unique(),
-  /** Visible, non-secret start of the token (for example `caldo_pat_ab12`). */
+  /** Visible, non-secret start of the token (for example `oca_pat_ab12`). */
   prefix: text().notNull(),
   clientLabel: text(),
   lastUsedAt: timestamp({ withTimezone: true }),

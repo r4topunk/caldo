@@ -1,4 +1,4 @@
-// Shared presentational pieces of the app-v3 screens (docs/ui/ds/app-v3.html). Classes in caldo.css.
+// Shared presentational pieces of the app-v3 screens (docs/ui/ds/app-v3.html). Classes in oca.css.
 export { PageHead } from "./page-head";
 export { Panel } from "./panel";
 export { Group, GroupHeader } from "./group";

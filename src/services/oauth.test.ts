@@ -3,7 +3,7 @@ import { createServer, type AddressInfo } from "node:net";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { oauthGrant, oauthToken, user } from "@/db/schema";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   approveAuthorization,
@@ -27,7 +27,7 @@ import {
 } from "./oauth";
 import { createWorld, type World } from "./testing";
 
-const ISSUER = "https://caldo.example";
+const ISSUER = "https://oca.example";
 const RESOURCE = `${ISSUER}/mcp`;
 const REDIRECT = "http://127.0.0.1:33418/callback";
 const CIMD_URL = "https://client.example/oauth/metadata.json";
@@ -121,7 +121,7 @@ describe("helpers", () => {
     expect(clientLabelFromName("ChatGPT")).toBe("chatgpt");
     expect(clientLabelFromName("OpenAI ChatGPT Connector")).toBe("chatgpt");
     expect(clientLabelFromName("Claude")).toBe("claude");
-    expect(clientLabelFromName("claude-code (caldo)")).toBe("claude-code");
+    expect(clientLabelFromName("claude-code (oca)")).toBe("claude-code");
     expect(clientLabelFromName("Claude Code")).toBe("claude-code");
     expect(clientLabelFromName("Cursor")).toBe("cursor");
     expect(clientLabelFromName("Codex CLI")).toBe("codex");
@@ -172,7 +172,7 @@ describe("registerClient (RFC 7591)", () => {
       token_endpoint_auth_method: "client_secret_basic",
       grant_types: ["authorization_code", "refresh_token"],
     });
-    expect(out.client_id).toMatch(/^caldo_dcr_/);
+    expect(out.client_id).toMatch(/^oca_dcr_/);
     expect(out.token_endpoint_auth_method).toBe("none");
     expect(out).not.toHaveProperty("client_secret");
     expect(await resolveClient(deps(), out.client_id)).toMatchObject({
@@ -196,7 +196,7 @@ describe("registerClient (RFC 7591)", () => {
   });
 
   it("does not resolve unknown client ids", async () => {
-    expect((await errorOf(resolveClient(deps(), "caldo_dcr_nope"))).error).toBe("invalid_client");
+    expect((await errorOf(resolveClient(deps(), "oca_dcr_nope"))).error).toBe("invalid_client");
     expect((await errorOf(resolveClient(deps(), "whatever"))).error).toBe("invalid_client");
   });
 });
@@ -323,7 +323,7 @@ describe("validateAuthorizationRequest", () => {
     };
     for (const params of [
       { ...base, client_id: undefined },
-      { ...base, client_id: "caldo_dcr_unknown" },
+      { ...base, client_id: "oca_dcr_unknown" },
       { ...base, redirect_uri: undefined },
       { ...base, redirect_uri: "https://evil.example/cb" },
     ]) {
@@ -367,7 +367,7 @@ describe("validateAuthorizationRequest", () => {
   it("accepts the resource with a trailing slash or upper-case host", async () => {
     const client = await registered();
     const { challenge } = pkce();
-    for (const resource of [undefined, RESOURCE, `${RESOURCE}/`, "HTTPS://CALDO.EXAMPLE/mcp"]) {
+    for (const resource of [undefined, RESOURCE, `${RESOURCE}/`, "HTTPS://OCA.EXAMPLE/mcp"]) {
       const outcome = await validateAuthorizationRequest(deps(), {
         response_type: "code",
         client_id: client.client_id,
@@ -385,7 +385,7 @@ describe("validateAuthorizationRequest", () => {
 describe("approveAuthorization", () => {
   it("issues a code with state and iss for an org member", async () => {
     const a = await authorize(w.users.member);
-    expect(a.code).toMatch(/^caldo_oac_/);
+    expect(a.code).toMatch(/^oca_oac_/);
     expect(a.location.searchParams.get("state")).toBe("st-1");
     expect(a.location.searchParams.get("iss")).toBe(ISSUER);
   });
@@ -399,7 +399,7 @@ describe("approveAuthorization", () => {
       await authorize(lonely.id);
       throw new Error("expected forbidden");
     } catch (e) {
-      expect(isCaldoError(e) && e.code).toBe("forbidden");
+      expect(isOcaError(e) && e.code).toBe("forbidden");
     }
   });
 });
@@ -408,8 +408,8 @@ describe("token endpoint", () => {
   it("exchanges a code once, with PKCE, for a one-hour access token and a refresh token", async () => {
     const { tokens } = await tokensFor(w.users.member, "ChatGPT");
     expect(tokens).toMatchObject({ token_type: "Bearer", expires_in: ACCESS_TOKEN_TTL_SECONDS });
-    expect(tokens.access_token).toMatch(/^caldo_oat_/);
-    expect(tokens.refresh_token).toMatch(/^caldo_ort_/);
+    expect(tokens.access_token).toMatch(/^oca_oat_/);
+    expect(tokens.refresh_token).toMatch(/^oca_ort_/);
 
     const stored = await w.db.select().from(oauthToken);
     expect(stored.map((t) => t.tokenHash)).not.toContain(tokens.access_token);
@@ -420,7 +420,7 @@ describe("token endpoint", () => {
   it("rejects a wrong verifier, client, redirect URI or resource, and burns the code", async () => {
     const cases: [object, string][] = [
       [{ code_verifier: pkce().verifier }, "invalid_grant"],
-      [{ client_id: "caldo_dcr_other" }, "invalid_grant"],
+      [{ client_id: "oca_dcr_other" }, "invalid_grant"],
       [{ redirect_uri: "http://127.0.0.1:1/other" }, "invalid_grant"],
       [{ resource: "https://other.example/mcp" }, "invalid_target"],
     ];
@@ -510,7 +510,7 @@ describe("token endpoint", () => {
   it("refuses a refresh from another client, for another resource or after expiry", async () => {
     const { tokens, clientId } = await tokensFor(w.users.member);
     const wrongClient = await errorOf(
-      exchangeToken(deps(), { grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: "caldo_dcr_x" }),
+      exchangeToken(deps(), { grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: "oca_dcr_x" }),
     );
     expect(wrongClient.error).toBe("invalid_grant");
     const wrongResource = await errorOf(
@@ -545,7 +545,7 @@ describe("verifyAccessToken", () => {
     expect(await verifyAccessToken(deps({ now: later }), tokens.access_token)).toBeNull();
     expect(await verifyAccessToken(deps({ issuer: "https://other.example" }), tokens.access_token)).toBeNull();
     expect(await verifyAccessToken(deps(), tokens.refresh_token)).toBeNull();
-    expect(await verifyAccessToken(deps(), "caldo_pat_x")).toBeNull();
+    expect(await verifyAccessToken(deps(), "oca_pat_x")).toBeNull();
   });
 
   it("records the connection's last use at most once a minute", async () => {
@@ -574,8 +574,8 @@ describe("revokeOAuthToken (RFC 7009)", () => {
 
   it("revoking a refresh token ends the connection; other clients and unknown tokens are ignored", async () => {
     const { tokens, clientId } = await tokensFor(w.users.member);
-    await revokeOAuthToken(deps(), { token: "caldo_ort_unknown" });
-    await revokeOAuthToken(deps(), { token: tokens.refresh_token, client_id: "caldo_dcr_other" });
+    await revokeOAuthToken(deps(), { token: "oca_ort_unknown" });
+    await revokeOAuthToken(deps(), { token: tokens.refresh_token, client_id: "oca_dcr_other" });
     expect(await verifyAccessToken(deps(), tokens.access_token)).not.toBeNull();
     await revokeOAuthToken(deps(), { token: tokens.refresh_token, client_id: clientId });
     expect(await verifyAccessToken(deps(), tokens.access_token)).toBeNull();

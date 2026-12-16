@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caldo: app completo (v3)</title>
+<title>OCA: app completo (v3)</title>
 <style>
-/* Design study: the whole app as a read console. Pastel tokens (docs/ui/ds/pastel.md), scoped to .caldo.
+/* Design study: the whole app as a read console. Pastel tokens (docs/ui/ds/pastel.md), scoped to .oca.
    Static data, no backend. Sidebar and tabs switch screens. */
-.caldo {
+.oca {
   color-scheme: light;
   --background: #f8f7f4; --foreground: #37352f; --card: #ffffff; --muted: #f1f0ec; --muted-foreground: #6b6964;
   --accent: #efeeea; --border: #e6e4df; --input: #8a8780; --destructive: #b32a35;
@@ -25,7 +25,7 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
-.caldo[data-theme="dark"] {
+.oca[data-theme="dark"] {
   color-scheme: dark;
   --background: #191919; --foreground: #e1e0dc; --card: #202020; --muted: #262626; --muted-foreground: #a19f9b;
   --accent: #2c2c2c; --border: #2f2f2f; --input: #74726e; --destructive: #ff8a8a;
@@ -38,16 +38,16 @@
   --brand-l: 0.76; --brand-wash-l: 0.31; --brand-wash-k: 0.35;
 }
 
-.caldo, .caldo *, .caldo *::before, .caldo *::after { box-sizing: border-box; }
-.caldo { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 880px; overflow: hidden;
+.oca, .oca *, .oca *::before, .oca *::after { box-sizing: border-box; }
+.oca { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 880px; overflow: hidden;
   background: var(--background); color: var(--foreground); font: 400 14px/20px var(--font-sans);
   border: 1px solid var(--border); border-radius: var(--radius); -webkit-font-smoothing: antialiased; }
-:where(.caldo) a { color: inherit; text-decoration: none; cursor: pointer; }
-:where(.caldo) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.caldo :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
-:where(.caldo) :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
-:where(.caldo) :where(ul, ol) { list-style: none; }
-.caldo i { font-style: normal; }
+:where(.oca) a { color: inherit; text-decoration: none; cursor: pointer; }
+:where(.oca) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.oca :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+:where(.oca) :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+:where(.oca) :where(ul, ol) { list-style: none; }
+.oca i { font-style: normal; }
 .g { width: 16px; height: 16px; flex: none; display: block; }
 .mut { color: var(--muted-foreground); }
 .ref { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); white-space: nowrap; font-weight: 400; }
@@ -200,7 +200,7 @@
 
 /* narrow: sidebar becomes a rail */
 @media (max-width: 900px) {
-  .caldo { grid-template-columns: 54px minmax(0, 1fr); }
+  .oca { grid-template-columns: 54px minmax(0, 1fr); }
   .side { padding: 14px 8px; align-items: center; }
   .side h3 { width: 20px; height: 1px; padding: 0; margin: 10px 0 8px; background: var(--border); overflow: hidden; color: transparent; }
   .nv, .find { justify-content: center; padding: 0; width: 36px; } .nv > span, .nv .n, .find span, .find kbd, .brand span, .who > span, .who button { display: none; }
@@ -236,9 +236,9 @@
   <symbol id="i-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
-<div class="caldo" id="app">
+<div class="oca" id="app">
 <aside class="side">
-  <div class="brand">caldo<i></i><span>SOLAR</span></div>
+  <div class="brand">oca<i></i><span>SOLAR</span></div>
   <button class="find" data-go="cards" title="Buscar cards"><svg class="g"><use href="#i-search"/></svg><span>Buscar cards</span><kbd>⌘K</kbd></button>
   <button class="nv has-n" data-go="me" title="Meu dia"><svg class="g"><use href="#i-home"/></svg><span>Meu dia</span><b class="n al">3</b></button>
   <button class="nv" data-go="feed" title="Atividade"><svg class="g"><use href="#i-act"/></svg><span>Atividade</span></button>
@@ -269,7 +269,7 @@
   <div class="say"><svg class="g"><use href="#i-msg"/></svg>Diga ao seu agente
     <button class="ph">/checkin<svg class="g"><use href="#i-copy"/></svg></button>
     <button class="ph">/checkout<svg class="g"><use href="#i-copy"/></svg></button>
-    <button class="ph">o que está comigo no Caldo?<svg class="g"><use href="#i-copy"/></svg></button>
+    <button class="ph">o que está comigo na OCA?<svg class="g"><use href="#i-copy"/></svg></button>
   </div>
   <div class="cols">
     <div>
@@ -309,7 +309,7 @@
         <div class="grp-h"><svg class="g s-todo"><use href="#g-todo"/></svg>A fazer <b>3</b></div>
         <ul class="panel">
           <li class="card"><span class="mk"><i class="pi c-g">S</i></span><span class="t"><a data-go="card">Revisar o texto do leilão de decks</a> <span class="ref">SAGE-31</span></span><span class="meta"><i class="av c-p">X</i> pediu ontem</span></li>
-          <li class="card"><span class="mk"><i class="pi c-p">S</i></span><span class="t"><a data-go="card">Escrever o roteiro da apresentação do Caldo</a> <span class="ref">SOLAR-47</span></span><span class="meta">prazo 18 nov</span></li>
+          <li class="card"><span class="mk"><i class="pi c-p">S</i></span><span class="t"><a data-go="card">Escrever o roteiro da apresentação da OCA</a> <span class="ref">SOLAR-47</span></span><span class="meta">prazo 18 nov</span></li>
           <li class="card"><span class="mk"><i class="pi c-k">G</i></span><span class="t"><a data-go="card">Atualizar a página de propostas</a> <span class="ref">GROVE-15</span></span><span class="meta">há 6 dias</span></li>
         </ul>
       </section>
@@ -520,7 +520,7 @@
 
 <!-- ============================== AGENTES ============================== -->
 <section class="scr" data-screen="connect" hidden>
-  <div class="head"><h1>Agentes</h1><span class="sub">como você escreve no Caldo</span></div>
+  <div class="head"><h1>Agentes</h1><span class="sub">como você escreve na OCA</span></div>
   <section class="grp">
     <div class="grp-h">Conectados <b>2</b></div>
     <div class="panel">
@@ -538,33 +538,33 @@
       </div>
       <ol class="steps" data-pane="gpt">
         <li><div>Em Configurações, Apps e conectores, Avançado, ligue o <b>Modo desenvolvedor</b>.</div></li>
-        <li><div>Crie um conector, cole o endereço e escolha autenticação <b>OAuth</b>.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
-        <li><div>O ChatGPT abre o Caldo: entre com GitHub e autorize.</div></li>
-        <li><div>Num chat novo, ative o conector Caldo e diga <code>check-in</code>.</div></li>
+        <li><div>Crie um conector, cole o endereço e escolha autenticação <b>OAuth</b>.<div class="url">https://oca.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>O ChatGPT abre a OCA: entre com GitHub e autorize.</div></li>
+        <li><div>Num chat novo, ative o conector OCA e diga <code>check-in</code>.</div></li>
       </ol>
       <ol class="steps" data-pane="claude" hidden>
         <li><div>Em Configurações, Conectores, escolha <b>Adicionar conector personalizado</b>.</div></li>
-        <li><div>Cole o endereço.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Cole o endereço.<div class="url">https://oca.example.com/mcp<button>Copiar</button></div></div></li>
         <li><div>Clique em Conectar, entre com GitHub e autorize. Vale para web, desktop e celular.</div></li>
         <li><div>Diga <code>check-in</code>.</div></li>
       </ol>
       <ol class="steps" data-pane="cc" hidden>
-        <li><div>No terminal:<div class="url">claude mcp add --transport http caldo https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
-        <li><div>Abra o Claude Code, rode <code>/mcp</code>, escolha caldo e entre com GitHub.</div></li>
+        <li><div>No terminal:<div class="url">claude mcp add --transport http oca https://oca.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Abra o Claude Code, rode <code>/mcp</code>, escolha oca e entre com GitHub.</div></li>
         <li><div>Rode <code>/checkin</code>.</div></li>
       </ol>
       <ol class="steps" data-pane="cursor" hidden>
-        <li><div>Em Settings, MCP, adicione um servidor com o endereço.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Em Settings, MCP, adicione um servidor com o endereço.<div class="url">https://oca.example.com/mcp<button>Copiar</button></div></div></li>
         <li><div>Clique em Login, entre com GitHub e autorize.</div></li>
         <li><div>Diga <code>check-in</code>.</div></li>
       </ol>
       <ol class="steps" data-pane="codex" hidden>
-        <li><div>No terminal:<div class="url">codex mcp add caldo --url https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
-        <li><div>Rode <code>codex mcp login caldo</code> e entre com GitHub.</div></li>
+        <li><div>No terminal:<div class="url">codex mcp add oca --url https://oca.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Rode <code>codex mcp login oca</code> e entre com GitHub.</div></li>
         <li><div>Diga <code>check-in</code>.</div></li>
       </ol>
       <ol class="steps" data-pane="other" hidden>
-        <li><div>Qualquer cliente MCP com servidor remoto por HTTP serve. Use o endereço.<div class="url">https://caldo.example.com/mcp<button>Copiar</button></div></div></li>
+        <li><div>Qualquer cliente MCP com servidor remoto por HTTP serve. Use o endereço.<div class="url">https://oca.example.com/mcp<button>Copiar</button></div></div></li>
         <li><div>Se o cliente pedir login, entre com GitHub. Se só aceitar um cabeçalho, crie um token abaixo.</div></li>
       </ol>
     </div>
@@ -572,7 +572,7 @@
   </section>
   <section class="grp">
     <div class="grp-h">Tokens <b>1</b><span class="end">para scripts e agentes sem login</span></div>
-    <div class="panel"><div class="conn"><div><div class="nm">openclaw-briefing</div><div class="mut" style="font-size:13px"><span class="mono">caldo_pat_7f3a…</span> criado em 2 nov</div></div><div class="end"><span>usado hoje, 07:00</span><a style="text-decoration:underline;text-underline-offset:3px">Revogar</a></div></div></div>
+    <div class="panel"><div class="conn"><div><div class="nm">openclaw-briefing</div><div class="mut" style="font-size:13px"><span class="mono">oca_pat_7f3a…</span> criado em 2 nov</div></div><div class="end"><span>usado hoje, 07:00</span><a style="text-decoration:underline;text-underline-offset:3px">Revogar</a></div></div></div>
   </section>
 </section>
 

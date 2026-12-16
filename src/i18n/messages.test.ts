@@ -47,8 +47,8 @@ describe("UI dictionaries", () => {
   }
 
   it("titles pages in the viewer's language", () => {
-    expect(pageTitle("pt", "me")).toBe("Meu dia · Caldo");
-    expect(pageTitle("en", "me")).toBe("My day · Caldo");
+    expect(pageTitle("pt", "me")).toBe("Meu dia · OCA");
+    expect(pageTitle("en", "me")).toBe("My day · OCA");
     expect(messages("en").shell.logout).toBe("Sign out");
   });
 });
@@ -63,20 +63,20 @@ describe("locale", () => {
   });
 
   it("reads the locale cookie from a Cookie header", () => {
-    expect(localeFromCookieHeader("a=1; caldo_locale=en; b=2")).toBe("en");
-    expect(localeFromCookieHeader("caldo_locale=xx")).toBe("pt");
+    expect(localeFromCookieHeader("a=1; oca_locale=en; b=2")).toBe("en");
+    expect(localeFromCookieHeader("oca_locale=xx")).toBe("pt");
     expect(localeFromCookieHeader("")).toBe("pt");
     expect(localeFromCookieHeader(undefined)).toBe("pt");
   });
 
-  it("re-syncs the cookie with the stored locale only when it differs (CALDO-37/38)", () => {
+  it("re-syncs the cookie with the stored locale only when it differs", () => {
     // Another browser still has the old value, or none: write the stored one, login-route attributes.
-    expect(localeCookieUpdate("a=1; caldo_locale=pt", "en", true)).toBe(
-      `caldo_locale=en; path=/; max-age=${LOCALE_MAX_AGE}; samesite=lax; secure`,
+    expect(localeCookieUpdate("a=1; oca_locale=pt", "en", true)).toBe(
+      `oca_locale=en; path=/; max-age=${LOCALE_MAX_AGE}; samesite=lax; secure`,
     );
-    expect(localeCookieUpdate("", "pt", false)).toBe(`caldo_locale=pt; path=/; max-age=${LOCALE_MAX_AGE}; samesite=lax`);
-    expect(localeCookieUpdate("caldo_locale=xx", "pt", false)).not.toBeNull();
+    expect(localeCookieUpdate("", "pt", false)).toBe(`oca_locale=pt; path=/; max-age=${LOCALE_MAX_AGE}; samesite=lax`);
+    expect(localeCookieUpdate("oca_locale=xx", "pt", false)).not.toBeNull();
     // Already in step: nothing to write.
-    expect(localeCookieUpdate("a=1; caldo_locale=en", "en", true)).toBeNull();
+    expect(localeCookieUpdate("a=1; oca_locale=en", "en", true)).toBeNull();
   });
 });

@@ -21,7 +21,7 @@ const OpenContext = createContext(false);
  * The row of a burst (activity-row.tsx BurstRow). Compact density keeps it one line; a click
  * anywhere on it (a button under the row's content, so the links on top still work) opens that
  * row alone: its line stays as it is and all its cards show under it; another click folds it
- * back (caldo.css `.ev.burst.open`).
+ * back (oca.css `.ev.burst.open`).
  * In comfortable density the button is hidden and the row is always open.
  */
 export function BurstItem({

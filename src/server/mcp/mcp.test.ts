@@ -16,7 +16,7 @@ import {
   UpdateObjectiveOutput,
   SetStatusOutput,
 } from "@/contracts";
-import { CaldoErrorSchema } from "@/contracts/common";
+import { OcaErrorSchema } from "@/contracts/common";
 import type { AuthEnv } from "@/server/auth";
 import { createWorld, type World } from "@/services/testing";
 import { createToken, revokeToken } from "@/services/tokens";
@@ -57,7 +57,7 @@ async function connect(token: string | null = secret): Promise<Client> {
     fetch: async (url, init) => app.request(String(url), init),
     requestInit: token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
   });
-  const client = new Client({ name: "caldo-test", version: "0.0.0" });
+  const client = new Client({ name: "oca-test", version: "0.0.0" });
   await client.connect(transport);
   clients.push(client);
   return client;
@@ -74,7 +74,7 @@ function textOf(result: ToolResult): string {
 function errorBody(result: ToolResult) {
   expect(result.isError).toBe(true);
   expect(result.structuredContent).toBeUndefined();
-  return CaldoErrorSchema.parse(JSON.parse(textOf(result)));
+  return OcaErrorSchema.parse(JSON.parse(textOf(result)));
 }
 
 describe("MCP /mcp", () => {
@@ -95,7 +95,7 @@ describe("MCP /mcp", () => {
 
   it("sends the thirteen agent rules as server instructions", async () => {
     const client = await connect();
-    expect(client.getServerVersion()?.name).toBe("caldo");
+    expect(client.getServerVersion()?.name).toBe("oca");
     const instructions = client.getInstructions() ?? "";
     expect(AGENT_RULES).toHaveLength(13);
     for (const rule of AGENT_RULES) expect(instructions).toContain(rule);
@@ -463,11 +463,11 @@ describe("MCP /mcp", () => {
     });
     expect(res.status).toBe(401);
     expect(res.headers.get("www-authenticate")).toContain("Bearer");
-    expect(CaldoErrorSchema.parse(await res.json()).code).toBe("forbidden");
+    expect(OcaErrorSchema.parse(await res.json()).code).toBe("forbidden");
 
     const bad = await app.request("/mcp", {
       method: "POST",
-      headers: { authorization: "Bearer caldo_pat_nope", "content-type": "application/json" },
+      headers: { authorization: "Bearer oca_pat_nope", "content-type": "application/json" },
       body: "{}",
     });
     expect(bad.status).toBe(401);

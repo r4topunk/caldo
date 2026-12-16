@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Recording harness (local tooling). record.mjs serves this page at http://localhost:3200/__demo/harness.html
-  through a Playwright route, so the two iframes below are SAME-ORIGIN with the real Caldo app: the session
+  through a Playwright route, so the two iframes below are SAME-ORIGIN with the real OCA app: the session
   cookie applies and this script can read the app DOM to place highlights. Nothing here ships with the app.
   ?mode=agent  split screen: agent chat replay on the left, the app on the right (1440x810)
   ?mode=ui     full-bleed app plus a visible cursor (1280x800)
@@ -9,7 +9,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>caldo demo harness</title>
+<title>oca demo harness</title>
 <style>
   :root { --accent: #ff7a1a; --chat-w: 560px; }
   * { box-sizing: border-box; }
@@ -140,7 +140,7 @@ const chat = {
     const d = document.createElement("div");
     d.className = "tool";
     d.innerHTML = '<div class="head"><span class="bul">&#9679;</span><span class="nm"></span> <span class="args"></span></div>';
-    d.querySelector(".nm").textContent = "caldo · " + name;
+    d.querySelector(".nm").textContent = "oca · " + name;
     d.querySelector(".args").textContent = args;
     log.append(d);
     return (d.id = "tool" + log.querySelectorAll(".tool").length);

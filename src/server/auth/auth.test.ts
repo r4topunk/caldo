@@ -130,7 +130,7 @@ describe("GitHub OAuth", () => {
     });
     expect(res.status).toBe(302);
     const line = res.headers.getSetCookie().find((l) => l.startsWith(`${LOCALE_COOKIE}=`))!;
-    expect(line).toMatch(/^caldo_locale=en;/);
+    expect(line).toMatch(/^oca_locale=en;/);
     expect(line).not.toMatch(/HttpOnly/);
     expect(line).toMatch(/Path=\//);
   });
@@ -215,7 +215,7 @@ describe("middleware", () => {
     for (const headers of [
       {} as Record<string, string>,
       { authorization: `Bearer ${secret}` },
-      { authorization: "Bearer caldo_pat_doesnotexist" },
+      { authorization: "Bearer oca_pat_doesnotexist" },
       { authorization: "Basic abc" },
     ]) {
       const res = await app.request("/me", { headers });
@@ -228,7 +228,7 @@ describe("middleware", () => {
   it("a bad bearer does not fall back to a valid session cookie", async () => {
     const s = await createSession({ db }, { userId: seeded.user.id, organizationId: seeded.org.id });
     const res = await makeApp().request("/me", {
-      headers: { cookie: `${SESSION_COOKIE}=${signSessionId(s.id, SECRET)}`, authorization: "Bearer caldo_pat_x" },
+      headers: { cookie: `${SESSION_COOKIE}=${signSessionId(s.id, SECRET)}`, authorization: "Bearer oca_pat_x" },
     });
     expect(res.status).toBe(401);
   });

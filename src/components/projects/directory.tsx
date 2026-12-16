@@ -2,7 +2,7 @@ import Link from "next/link";
 import { joinProjectAction, leaveProjectAction } from "@/app/(app)/projects/actions";
 import type { DirectoryProject, ListProjectsOutput } from "@/contracts";
 import { ProjectMark } from "@/components/feed/marks";
-import { GroupHeader, PageHead, TableShell } from "@/components/ui-caldo";
+import { GroupHeader, PageHead, TableShell } from "@/components/ui-oca";
 import { MembershipButton } from "./membership-button";
 import type { Locale } from "@/i18n/locale";
 import { projectsWords } from "./words";

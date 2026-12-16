@@ -1,5 +1,5 @@
 /**
- * Project directory (CALDO-48): the projects a person can see, joining and leaving them. Open
+ * Project directory: the projects a person can see, joining and leaving them. Open
  * projects are listed to every org member; private ones only to their members and org admins.
  * Shared by REST (/api/v1/projects) and the MCP tools list_projects, join_project, leave_project.
  */

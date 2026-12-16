@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/app/_lib/session";
 import { PersonDayView } from "@/components/me/person-day-view";
 import { DayFallback } from "@/components/fallbacks";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { getPersonDay } from "@/services/person-day";
@@ -31,7 +31,7 @@ async function PersonContent({ params }: { params: Params }) {
   const { ctx } = await requireUser();
   const { handle } = await params;
   const data = await getPersonDay(ctx, { handle: decodeURIComponent(handle) }).catch((e: unknown) => {
-    if (isCaldoError(e) && (e.code === "not_found" || e.code === "invalid_value")) notFound();
+    if (isOcaError(e) && (e.code === "not_found" || e.code === "invalid_value")) notFound();
     throw e;
   });
   return <PersonDayView data={data} now={new Date()} locale={await getLocale()} />;

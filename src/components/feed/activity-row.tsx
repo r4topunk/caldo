@@ -66,7 +66,7 @@ const FAMILY_ICONS: Record<Family, LucideIcon> = {
 /**
  * Every change to the list runs inside a view transition tagged FEED_TRANSITION (filters, period,
  * density): rows that stay glide, new rows rise in, removed rows fade out
- * (DESIGN.md motion rule 1; the classes are in caldo.css). Other navigations (opening a card, the
+ * (DESIGN.md motion rule 1; the classes are in oca.css). Other navigations (opening a card, the
  * browser's back) do not animate the list.
  */
 const ROW_MOTION = {

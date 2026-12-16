@@ -7,8 +7,8 @@ import { type AgentTokensPanel, PeopleTab } from "@/components/admin/people-tab"
 import { ProjectsTab } from "@/components/admin/projects-tab";
 import { adminWords } from "@/components/admin/words";
 import { AdminFallback } from "@/components/fallbacks";
-import { PageHead, pickTab, Tabs, type Tab } from "@/components/ui-caldo";
-import { isCaldoError } from "@/domain/errors";
+import { PageHead, pickTab, Tabs, type Tab } from "@/components/ui-oca";
+import { isOcaError } from "@/domain/errors";
 import {
   getOrgSettings,
   getProjectMembers,
@@ -50,7 +50,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<Query> }) 
   const ui = adminWords(locale).ui;
   const query = await searchParams;
   const list = await listAdminProjects(ctx).catch((e: unknown) => {
-    if (isCaldoError(e) && e.code === "not_found") notFound();
+    if (isOcaError(e) && e.code === "not_found") notFound();
     throw e;
   });
   const admin = list.can_manage_org;

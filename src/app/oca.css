@@ -10,8 +10,8 @@
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Shell (app-v3.html): sidebar plus the page column ---------- */
-.caldo { display: grid; grid-template-columns: 232px minmax(0, 1fr); flex: 1 0 auto; width: 100%; min-height: 100dvh; background: var(--background); }
-.caldo i { font-style: normal; }
+.oca { display: grid; grid-template-columns: 232px minmax(0, 1fr); flex: 1 0 auto; width: 100%; min-height: 100dvh; background: var(--background); }
+.oca i { font-style: normal; }
 .g { width: 16px; height: 16px; flex: none; display: block; }
 .mut { color: var(--muted-foreground); }
 .num { font-variant-numeric: tabular-nums; }
@@ -40,7 +40,7 @@
 
 /* narrow: the sidebar becomes an icon rail */
 @media (max-width: 900px) {
-  .caldo { grid-template-columns: 52px minmax(0, 1fr); }
+  .oca { grid-template-columns: 52px minmax(0, 1fr); }
   .side { padding: 14px 8px; align-items: center; }
   .side h3 { width: 20px; height: 1px; padding: 0; margin: 10px 0 8px; background: var(--border); overflow: hidden; color: transparent; }
   .nv { justify-content: center; padding: 0; width: 36px; }

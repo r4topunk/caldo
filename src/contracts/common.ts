@@ -19,7 +19,7 @@ export const HandleSchema = z
 
 /**
  * A person named in a tool input (owner, requester): the handle, or the display name the person
- * sees in Caldo when only one person has it. Free text so a name with spaces or accents reaches
+ * sees in OCA when only one person has it. Free text so a name with spaces or accents reaches
  * the service, which answers an unknown person with the valid people.
  */
 export const PersonInputSchema = z
@@ -55,7 +55,7 @@ export const SizeSchema = z
 
 export const UrlSchema = z.url().describe("Link (http or https URL).");
 
-export const CaldoErrorSchema = z
+export const OcaErrorSchema = z
   .object({
     code: z.enum(ERROR_CODES),
     message: z.string().describe("Human-readable message in English."),
@@ -65,7 +65,7 @@ export const CaldoErrorSchema = z
       .describe("Every missing field at once, by API name. Present for missing_fields."),
   })
   .describe("Error returned by every tool and REST route.");
-export type CaldoErrorOutput = z.infer<typeof CaldoErrorSchema>;
+export type OcaErrorOutput = z.infer<typeof OcaErrorSchema>;
 
 export const PersonSchema = z
   .object({

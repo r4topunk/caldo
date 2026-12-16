@@ -96,7 +96,7 @@ export const EventSchema = z
     happened_on: DaySchema.describe(
       "Day the work happened (organization timezone); earlier than created_at's day when told late.",
     ),
-    created_at: TimestampSchema.describe("When it was recorded in Caldo."),
+    created_at: TimestampSchema.describe("When it was recorded in OCA."),
   })
   .describe("A timeline event of a card.");
 export type EventOutput = z.infer<typeof EventSchema>;

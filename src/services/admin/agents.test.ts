@@ -73,10 +73,10 @@ describe("createAgent", () => {
 });
 
 describe("agent tokens", () => {
-  it("issues a caldo_pat_ token whose client label defaults to the handle, lists it, revokes it", async () => {
+  it("issues a oca_pat_ token whose client label defaults to the handle, lists it, revokes it", async () => {
     await makeRevisor();
     const created = CreateTokenOutput.parse(await createAgentToken(admin(), { handle: "revisor", name: "mac mini" }));
-    expect(created.secret.startsWith("caldo_pat_")).toBe(true);
+    expect(created.secret.startsWith("oca_pat_")).toBe(true);
     expect(created.token.client_label).toBe("revisor");
 
     const [row] = await w.db.select().from(apiToken).where(eq(apiToken.id, created.token.id));

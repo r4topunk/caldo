@@ -5,7 +5,7 @@ import { relativeTime } from "@/components/feed/format";
 import { Avatar, ProjectMark, personLabel } from "@/components/feed/marks";
 import { StatusChip } from "@/components/feed/status-mark";
 import { feedWords } from "@/components/feed/words";
-import { PageHead, TableShell } from "@/components/ui-caldo";
+import { PageHead, TableShell } from "@/components/ui-oca";
 import type { Locale } from "@/i18n/locale";
 import { type CardsState, cardsUrl, isFiltered } from "./cards-url";
 import { CopyQueryLink } from "./copy-link";

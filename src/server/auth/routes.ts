@@ -25,7 +25,7 @@ export type AuthRoutesDeps = {
 };
 
 /** Cookie that carries where to land after login (`?next=` on /auth/github), for example /oauth/authorize. */
-const RETURN_COOKIE = "caldo_return_to";
+const RETURN_COOKIE = "oca_return_to";
 
 /** A same-origin path to return to after login, or null. Refuses absolute and protocol-relative URLs. */
 export function safeNextPath(value: string | undefined | null): string | null {

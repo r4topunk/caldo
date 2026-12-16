@@ -61,7 +61,7 @@ export async function fetchGithubUser(fetchFn: FetchLike, accessToken: string): 
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${accessToken}`,
-      "User-Agent": "caldo",
+      "User-Agent": "oca",
       "X-GitHub-Api-Version": "2022-11-28",
     },
   });

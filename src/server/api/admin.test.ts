@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AdminPersonSchema,
   AdminProjectSchema,
-  CaldoErrorSchema,
+  OcaErrorSchema,
   CreateTokenOutput,
   ListTokensOutput,
   TokenSchema,
@@ -54,7 +54,7 @@ function send(path: string, init: { method?: string; headers?: Record<string, st
 
 async function expectError(res: Response, status: number, code: string) {
   expect(res.status).toBe(status);
-  expect(CaldoErrorSchema.parse(await res.json()).code).toBe(code);
+  expect(OcaErrorSchema.parse(await res.json()).code).toBe(code);
 }
 
 beforeEach(async () => {

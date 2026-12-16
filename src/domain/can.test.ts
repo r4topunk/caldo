@@ -13,7 +13,7 @@ import {
   type Resource,
 } from "./can";
 import { MATRIX, type MatrixRole } from "./can-matrix";
-import { CaldoError } from "./errors";
+import { OcaError } from "./errors";
 
 
 const ME = "user-me";
@@ -159,8 +159,8 @@ describe("authorize", () => {
     } catch (e) {
       error = e;
     }
-    expect(error).toBeInstanceOf(CaldoError);
-    expect((error as CaldoError).code).toBe("forbidden");
+    expect(error).toBeInstanceOf(OcaError);
+    expect((error as OcaError).code).toBe("forbidden");
   });
 });
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Records the README demo GIFs against a local Caldo (default http://localhost:3200).
+ * Records the README demo GIFs against a local OCA (default http://localhost:3200).
  * LOCAL DEMO TOOLING: it mints sessions/tokens for the seeded fictional org and never writes them to disk.
  *
  *   node scripts/demo/record.mjs --reset              reset the DB to the demo seed, then record scenes 1-6 in order
@@ -17,12 +17,13 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../..");
-const BASE = process.env.CALDO_URL ?? "http://localhost:3200";
+const BASE = process.env.OCA_URL ?? "http://localhost:3200";
 const FFMPEG = process.env.FFMPEG ?? "/opt/homebrew/bin/ffmpeg";
 const WORK = join(HERE, ".work");
 const FRAMES = process.env.FRAMES_DIR ?? join(WORK, "frames");
 const MEDIA = join(REPO, "docs/media");
-const PG = process.env.PG_CONTAINER ?? "caldo-oss-postgres";
+const PG = process.env.PG_CONTAINER ?? "oca-postgres";
+const PSQL = `psql -U ${process.env.PG_USER ?? "oca"} -d ${process.env.PG_DB ?? "oca"}`;
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -39,12 +40,12 @@ const authCli = (kind, handle, label) =>
 /* ---------------------------------------------------------------- reset */
 function resetDb() {
   console.log("[reset] dropping schemas, migrating, seeding the demo");
-  sh(`docker exec ${PG} psql -U caldo -d caldo -c 'drop schema if exists drizzle cascade; drop schema public cascade; create schema public;'`);
+  sh(`docker exec ${PG} ${PSQL} -c 'drop schema if exists drizzle cascade; drop schema public cascade; create schema public;'`);
   sh("pnpm db:migrate");
   sh("pnpm db:seed:demo");
 }
 const setLocaleEn = () =>
-  sh(`docker exec ${PG} psql -U caldo -d caldo -c "update \\"user\\" set locale='en'"`);
+  sh(`docker exec ${PG} ${PSQL} -c "update \\"user\\" set locale='en'"`);
 
 /* ---------------------------------------------------------------- MCP client (real calls) */
 const callLog = [];
@@ -96,8 +97,8 @@ const summarize = (name, r) => (SUMMARY[name] ? SUMMARY[name](r) : (r.content?.[
 /* ---------------------------------------------------------------- scene runner */
 let browser;
 const cookiesFor = (session) => [
-  { name: "caldo_session", value: session, domain: "localhost", path: "/", httpOnly: true, sameSite: "Lax" },
-  { name: "caldo_locale", value: "en", domain: "localhost", path: "/", sameSite: "Lax" },
+  { name: "oca_session", value: session, domain: "localhost", path: "/", httpOnly: true, sameSite: "Lax" },
+  { name: "oca_locale", value: "en", domain: "localhost", path: "/", sameSite: "Lax" },
 ];
 const HIDE_DEV_UI = () => {
   const css = "nextjs-portal{display:none!important} html{scrollbar-width:none} ::-webkit-scrollbar{display:none}";

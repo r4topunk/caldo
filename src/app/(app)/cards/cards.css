@@ -1,6 +1,6 @@
 /*
  * /cards only (app-v3.html "Cards"): the mock's filter buttons hold real selects, a checkbox and a
- * pager. Semantic tokens only; everything else comes from caldo.css.
+ * pager. Semantic tokens only; everything else comes from oca.css.
  */
 .filt .fb { cursor: pointer; }
 .filt .fb:has(:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }

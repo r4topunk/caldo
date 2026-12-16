@@ -103,7 +103,7 @@ describe("queryCards", () => {
     expect(refs(out).sort()).toEqual(["SOLAR-1", "SOLAR-2"]);
     expect(out).toMatchObject({ total: 2, scope_total: 4 });
     expect(refs(await query("member", { q: "solar-3" }))).toEqual(["SOLAR-3"]);
-    expect(refs(await query("member", { q: "SOLAR-99999999999" }))).toEqual([]); // beyond int4 (CALDO-43)
+    expect(refs(await query("member", { q: "SOLAR-99999999999" }))).toEqual([]); // beyond int4
     expect(refs(await query("member", { q: "%" }))).toEqual(["SOLAR-4"]);
   });
 

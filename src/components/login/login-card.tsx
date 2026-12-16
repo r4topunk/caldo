@@ -12,7 +12,7 @@ export function LoginCard() {
     <Card className="w-full max-w-md gap-5 py-6 [--card-spacing:--spacing(6)]">
       <CardHeader>
         <h1 className="flex items-center gap-2 text-2xl leading-[30px] font-bold tracking-[-0.01em]">
-          caldo <i aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+          oca <i aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
         </h1>
         <CardDescription>{m.tagline}</CardDescription>
       </CardHeader>

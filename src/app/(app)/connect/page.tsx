@@ -8,7 +8,7 @@ import { ConnectSteps, pickClient } from "@/components/agents/connect-steps";
 import { relativeTime } from "@/components/feed/format";
 import { clientName } from "@/components/shell/client-name";
 import { LoadingNote } from "@/components/fallbacks";
-import { PageHead } from "@/components/ui-caldo";
+import { PageHead } from "@/components/ui-oca";
 import { messages, pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { appOrigin } from "@/server/auth/config";

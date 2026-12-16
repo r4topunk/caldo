@@ -90,7 +90,7 @@ function objectiveLine(o: ObjectiveOutput): string {
  * Annotation presets (MCP ToolAnnotations). Reads never change state. Writes only add to the board
  * (new card, new timeline entry, recorded check-in) unless they overwrite a current value:
  * `update_card` and `set_status` replace a field or status, so they are marked destructive even
- * though the timeline keeps the old value. Every tool works only on Caldo's own data (closed world).
+ * though the timeline keeps the old value. Every tool works only on OCA's own data (closed world).
  */
 const READ = {
   readOnlyHint: true,

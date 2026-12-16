@@ -1,7 +1,7 @@
 /** GET /api/v1/projects/:slug in-process on PGlite: tabs, validation, 401 and not_found. */
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CaldoErrorSchema, ListProjectsOutput, ProjectMembershipOutput, ProjectPageResponse } from "@/contracts";
+import { OcaErrorSchema, ListProjectsOutput, ProjectMembershipOutput, ProjectPageResponse } from "@/contracts";
 import type { AuthEnv } from "@/server/auth";
 import { createCard } from "@/services/cards";
 import { createWorld, type World } from "@/services/testing";
@@ -21,7 +21,7 @@ const get = (path: string, headers: Record<string, string> = {}) =>
 
 async function expectError(res: Response, status: number, code: string) {
   expect(res.status).toBe(status);
-  expect(CaldoErrorSchema.parse(await res.json()).code).toBe(code);
+  expect(OcaErrorSchema.parse(await res.json()).code).toBe(code);
 }
 
 beforeEach(async () => {

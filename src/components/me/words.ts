@@ -68,7 +68,7 @@ const pt = {
 
   ui: {
     myDay: "Meu dia",
-    phrases: ["/checkin", "/checkout", "o que está comigo no Caldo?"],
+    phrases: ["/checkin", "/checkout", "o que está comigo na OCA?"],
     todo: "A fazer",
     nothingOpenMine: "Nada aberto com você.",
     nothingOpen: (name: string) => `Nada aberto com ${name}.`,
@@ -102,7 +102,7 @@ const pt = {
     teamNote:
       "Cada pessoa abre na sua própria página, igual ao Meu dia. Sem contagem de feitos nem ranking: números por pessoa ficam na ata semanal.",
     connectTitle: "Seu agente ainda não está conectado.",
-    connectBody: "É por ele que você faz check-in e registra o dia no Caldo.",
+    connectBody: "É por ele que você faz check-in e registra o dia na OCA.",
     connectLink: "Conectar agente →",
   },
 };
@@ -157,7 +157,7 @@ const en: MeWords = {
 
   ui: {
     myDay: "My day",
-    phrases: ["/checkin", "/checkout", "what's on me in Caldo?"],
+    phrases: ["/checkin", "/checkout", "what's on me in OCA?"],
     todo: "To do",
     nothingOpenMine: "Nothing open with you.",
     nothingOpen: (name) => `Nothing open with ${name}.`,
@@ -191,7 +191,7 @@ const en: MeWords = {
     teamNote:
       "Each person opens on their own page, just like My day. No done counts and no ranking: numbers per person go in the weekly minutes.",
     connectTitle: "Your agent is not connected yet.",
-    connectBody: "It is how you check in and record your day in Caldo.",
+    connectBody: "It is how you check in and record your day in OCA.",
     connectLink: "Connect an agent →",
   },
 };

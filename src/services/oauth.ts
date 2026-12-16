@@ -1,6 +1,6 @@
 /**
  * MCP OAuth authorization server (app v3, A4; option O1(a): our own server on the existing session
- * and database). Caldo issues tokens only for its own MCP resource, `${issuer}/mcp`.
+ * and database). OCA issues tokens only for its own MCP resource, `${issuer}/mcp`.
  *
  * - Clients: Client ID Metadata Documents (https URL as client_id, fetched on demand) or dynamic
  *   client registration (RFC 7591). Public clients only: no secrets, PKCE S256 required.
@@ -9,7 +9,7 @@
  *   refresh tokens rotate, and presenting a rotated one revokes the whole grant.
  *
  * Protocol errors are `OAuthError` (RFC 6749 §5.2 codes, English descriptions), because the wire format
- * is fixed by the RFCs; the person-facing approve step throws the domain `CaldoError`.
+ * is fixed by the RFCs; the person-facing approve step throws the domain `OcaError`.
  * Nothing here logs or returns a secret.
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -60,7 +60,7 @@ export type ClientCache = Map<string, { client: ResolvedClient; expiresAt: numbe
 
 export type OAuthDeps = {
   db: Db;
-  /** Public origin of the app (APP_URL), e.g. `https://caldo.example`. */
+  /** Public origin of the app (APP_URL), e.g. `https://oca.example`. */
   issuer: string;
   now?: Date;
   /** Fetch for Client ID Metadata Documents; tests pass a fake. */
@@ -122,7 +122,7 @@ function sameString(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** The canonical URI of Caldo's MCP server (RFC 8707 resource, RFC 9728 `resource`). */
+/** The canonical URI of OCA's MCP server (RFC 8707 resource, RFC 9728 `resource`). */
 export function mcpResource(issuer: string): string {
   return `${issuer}/mcp`;
 }
@@ -659,7 +659,7 @@ export async function approveAuthorization(
 ): Promise<string> {
   const membership = await membershipOf(deps.db, input.userId);
   if (!membership) {
-    throw forbidden("Your account is not part of an organization in Caldo yet. Ask an admin to add you.");
+    throw forbidden("Your account is not part of an organization in OCA yet. Ask an admin to add you.");
   }
   const { request } = input;
   const code = generate(OAUTH_CODE_PREFIX);

@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: pageTitle(await getLocale(), "projects") };
 }
 
-/** /projects (CALDO-48): projects the viewer can see; join an open one, leave one of theirs. */
+/** /projects: projects the viewer can see; join an open one, leave one of theirs. */
 export default function ProjectsPage() {
   return (
     <Suspense fallback={<TeamFallback />}>

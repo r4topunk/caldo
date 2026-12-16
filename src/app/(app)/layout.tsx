@@ -20,7 +20,7 @@ async function SidebarWithData() {
  */
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="caldo">
+    <div className="oca">
       <Suspense fallback={<SidebarFallback />}>
         <SidebarWithData />
       </Suspense>

@@ -3,7 +3,7 @@
  * the same `{ code, message, missing? }` shape as service errors.
  */
 import type { z } from "zod";
-import { CaldoError } from "@/domain/errors";
+import { OcaError } from "@/domain/errors";
 
 function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {
   let value: unknown = input;
@@ -15,7 +15,7 @@ function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {
 }
 
 /** Missing required fields become `missing_fields` (all at once); anything else `invalid_value`. */
-export function zodToCaldoError(error: z.ZodError, input: unknown): CaldoError {
+export function zodToOcaError(error: z.ZodError, input: unknown): OcaError {
   const missing: string[] = [];
   const invalid: string[] = [];
   for (const issue of error.issues) {
@@ -28,14 +28,14 @@ export function zodToCaldoError(error: z.ZodError, input: unknown): CaldoError {
     }
   }
   if (missing.length > 0) {
-    return new CaldoError("missing_fields", `Missing: ${missing.join(", ")}`, missing);
+    return new OcaError("missing_fields", `Missing: ${missing.join(", ")}`, missing);
   }
-  return new CaldoError("invalid_value", `Invalid value in: ${invalid.join(", ")}`);
+  return new OcaError("invalid_value", `Invalid value in: ${invalid.join(", ")}`);
 }
 
 /** Parses `input` with `schema` or throws the domain error. */
 export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.infer<S> {
   const result = schema.safeParse(input);
-  if (!result.success) throw zodToCaldoError(result.error, input);
+  if (!result.success) throw zodToOcaError(result.error, input);
   return result.data;
 }

@@ -1,6 +1,6 @@
 /**
  * LOCAL DEMO ONLY. Mints credentials for a seeded user without GitHub:
- *   tsx --env-file=.env.local scripts/demo/auth.ts session <handle>   -> signed `caldo_session` cookie value
+ *   tsx --env-file=.env.local scripts/demo/auth.ts session <handle>   -> signed `oca_session` cookie value
  *   tsx --env-file=.env.local scripts/demo/auth.ts token <handle> [client] -> personal token for /mcp (Bearer)
  * Refuses NODE_ENV=production.
  */

@@ -38,9 +38,9 @@ function stepsPt(client: ConnectClient, address: string, url: ReactNode, locale:
         <>
           Clique em <b>Create app</b>, cole o endereço e escolha autenticação <b>OAuth</b>.{url}
         </>,
-        <>O ChatGPT abre o Caldo: entre com GitHub e autorize.</>,
+        <>O ChatGPT abre a OCA: entre com GitHub e autorize.</>,
         <>
-          Num chat novo, clique em <b>+</b>, ative o Caldo e diga <code>check-in</code>.
+          Num chat novo, clique em <b>+</b>, ative a OCA e diga <code>check-in</code>.
         </>,
       ];
     case "claude":
@@ -49,22 +49,22 @@ function stepsPt(client: ConnectClient, address: string, url: ReactNode, locale:
           Em <b>Customize › Connectors</b>, clique em <b>+ Add</b> e <b>Add custom connector</b>.
         </>,
         <>
-          Dê o nome Caldo, cole o endereço e clique em <b>Continue</b>.{url}
+          Dê o nome OCA, cole o endereço e clique em <b>Continue</b>.{url}
         </>,
         <>
           Mantenha o login padrão (<b>Use Claude&apos;s published identity</b>), clique em <b>Add</b>,
           entre com GitHub e autorize. Vale para web, desktop e celular.
         </>,
         <>
-          Num chat, em <b>+ › Connectors</b>, ative o Caldo e diga <code>check-in</code>.
+          Num chat, em <b>+ › Connectors</b>, ative a OCA e diga <code>check-in</code>.
         </>,
       ];
     case "claude-code":
       return [
         <>
-          No terminal, rode este comando. Ele adiciona o Caldo e abre o navegador para o login:
+          No terminal, rode este comando. Ele adiciona a OCA e abre o navegador para o login:
           <CopyBlock
-            value={`claude mcp add --scope user --transport http caldo ${address} && claude mcp login caldo`}
+            value={`claude mcp add --scope user --transport http oca ${address} && claude mcp login oca`}
             locale={locale}
           />
         </>,
@@ -78,9 +78,9 @@ function stepsPt(client: ConnectClient, address: string, url: ReactNode, locale:
         <>
           Em <code>~/.cursor/mcp.json</code> (ou <code>.cursor/mcp.json</code> do projeto), adicione o
           servidor:
-          <CopyBlock value={JSON.stringify({ mcpServers: { caldo: { url: address } } })} locale={locale} />
+          <CopyBlock value={JSON.stringify({ mcpServers: { oca: { url: address } } })} locale={locale} />
         </>,
-        <>Quando o Cursor pedir login no servidor caldo, entre com GitHub e autorize.</>,
+        <>Quando o Cursor pedir login no servidor oca, entre com GitHub e autorize.</>,
         <>
           Diga <code>check-in</code>.
         </>,
@@ -89,10 +89,10 @@ function stepsPt(client: ConnectClient, address: string, url: ReactNode, locale:
       return [
         <>
           No terminal:
-          <CopyBlock value={`codex mcp add caldo --url ${address}`} locale={locale} />
+          <CopyBlock value={`codex mcp add oca --url ${address}`} locale={locale} />
         </>,
         <>
-          Rode <code>codex mcp login caldo</code> e entre com GitHub.
+          Rode <code>codex mcp login oca</code> e entre com GitHub.
         </>,
         <>
           Diga <code>check-in</code>.
@@ -120,9 +120,9 @@ function stepsEn(client: ConnectClient, address: string, url: ReactNode, locale:
         <>
           Click <b>Create app</b>, paste the address and pick <b>OAuth</b> authentication.{url}
         </>,
-        <>ChatGPT opens Caldo: sign in with GitHub and authorize.</>,
+        <>ChatGPT opens OCA: sign in with GitHub and authorize.</>,
         <>
-          In a new chat, click <b>+</b>, turn on Caldo and say <code>check-in</code>.
+          In a new chat, click <b>+</b>, turn on OCA and say <code>check-in</code>.
         </>,
       ];
     case "claude":
@@ -131,22 +131,22 @@ function stepsEn(client: ConnectClient, address: string, url: ReactNode, locale:
           In <b>Customize › Connectors</b>, click <b>+ Add</b> and <b>Add custom connector</b>.
         </>,
         <>
-          Name it Caldo, paste the address and click <b>Continue</b>.{url}
+          Name it OCA, paste the address and click <b>Continue</b>.{url}
         </>,
         <>
           Keep the default sign-in (<b>Use Claude&apos;s published identity</b>), click <b>Add</b>, sign
           in with GitHub and authorize. It works on web, desktop and mobile.
         </>,
         <>
-          In a chat, under <b>+ › Connectors</b>, turn on Caldo and say <code>check-in</code>.
+          In a chat, under <b>+ › Connectors</b>, turn on OCA and say <code>check-in</code>.
         </>,
       ];
     case "claude-code":
       return [
         <>
-          In the terminal, run this command. It adds Caldo and opens the browser to sign in:
+          In the terminal, run this command. It adds OCA and opens the browser to sign in:
           <CopyBlock
-            value={`claude mcp add --scope user --transport http caldo ${address} && claude mcp login caldo`}
+            value={`claude mcp add --scope user --transport http oca ${address} && claude mcp login oca`}
             locale={locale}
           />
         </>,
@@ -160,9 +160,9 @@ function stepsEn(client: ConnectClient, address: string, url: ReactNode, locale:
         <>
           In <code>~/.cursor/mcp.json</code> (or the project&apos;s <code>.cursor/mcp.json</code>), add the
           server:
-          <CopyBlock value={JSON.stringify({ mcpServers: { caldo: { url: address } } })} locale={locale} />
+          <CopyBlock value={JSON.stringify({ mcpServers: { oca: { url: address } } })} locale={locale} />
         </>,
-        <>When Cursor asks you to sign in to the caldo server, sign in with GitHub and authorize.</>,
+        <>When Cursor asks you to sign in to the oca server, sign in with GitHub and authorize.</>,
         <>
           Say <code>check-in</code>.
         </>,
@@ -171,10 +171,10 @@ function stepsEn(client: ConnectClient, address: string, url: ReactNode, locale:
       return [
         <>
           In the terminal:
-          <CopyBlock value={`codex mcp add caldo --url ${address}`} locale={locale} />
+          <CopyBlock value={`codex mcp add oca --url ${address}`} locale={locale} />
         </>,
         <>
-          Run <code>codex mcp login caldo</code> and sign in with GitHub.
+          Run <code>codex mcp login oca</code> and sign in with GitHub.
         </>,
         <>
           Say <code>check-in</code>.

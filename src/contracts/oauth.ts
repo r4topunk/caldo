@@ -1,5 +1,5 @@
 /**
- * MCP OAuth (app v3, A4): Caldo is the OAuth 2.1 authorization server for its own /mcp resource.
+ * MCP OAuth (app v3, A4): OCA is the OAuth 2.1 authorization server for its own /mcp resource.
  * Wire shapes follow the RFCs (6749/OAuth 2.1, 7591, 7009, 8707, 9728 and the Client ID Metadata
  * Document draft); the connection shapes are what the Agentes screen shows.
  */
@@ -7,11 +7,11 @@ import { z } from "zod";
 import { TimestampSchema } from "./common";
 
 /** Opaque credential prefixes; the rest is 32 random bytes (base64url). */
-export const OAUTH_ACCESS_PREFIX = "caldo_oat_";
-export const OAUTH_REFRESH_PREFIX = "caldo_ort_";
-export const OAUTH_CODE_PREFIX = "caldo_oac_";
+export const OAUTH_ACCESS_PREFIX = "oca_oat_";
+export const OAUTH_REFRESH_PREFIX = "oca_ort_";
+export const OAUTH_CODE_PREFIX = "oca_oac_";
 /** client_id handed out by dynamic client registration. */
-export const OAUTH_DCR_CLIENT_PREFIX = "caldo_dcr_";
+export const OAUTH_DCR_CLIENT_PREFIX = "oca_dcr_";
 
 const optional = z.string().optional();
 

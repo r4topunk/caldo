@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { oauthGrant } from "@/db/schema";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { disconnect, latestAgentUse, listConnections, renameConnection } from "./connections";
 import {
   approveAuthorization,
@@ -16,7 +16,7 @@ import {
 import { createWorld, type World } from "./testing";
 import { createToken, verifyToken } from "./tokens";
 
-const ISSUER = "https://caldo.example";
+const ISSUER = "https://oca.example";
 const REDIRECT = "https://client.example/cb";
 
 let w: World;
@@ -124,7 +124,7 @@ describe("nicknames and one connection per authorization", () => {
         await renameConnection(w.ctx(other), { id: conn.id, nickname: "x" });
         throw new Error("expected not_found");
       } catch (e) {
-        expect(isCaldoError(e) && e.code).toBe("not_found");
+        expect(isOcaError(e) && e.code).toBe("not_found");
       }
     }
     await disconnect(ctx, { id: conn.id });
@@ -132,12 +132,12 @@ describe("nicknames and one connection per authorization", () => {
       await renameConnection(ctx, { id: conn.id, nickname: "y" });
       throw new Error("expected not_found");
     } catch (e) {
-      expect(isCaldoError(e) && e.code).toBe("not_found");
+      expect(isOcaError(e) && e.code).toBe("not_found");
     }
   });
 });
 
-describe("stale connections (CALDO-28)", () => {
+describe("stale connections", () => {
   it("a grant left behind by a later sign-in stops counting once its tokens expire; rows are kept", async () => {
     const ctx = w.ctx(w.users.member);
     const client = await registerClient(deps(), { client_name: "Claude Code", redirect_uris: [REDIRECT] });
@@ -205,7 +205,7 @@ describe("disconnect", () => {
         await disconnect(w.ctx(userId), { id: conn.id });
         throw new Error("expected not_found");
       } catch (e) {
-        expect(isCaldoError(e) && e.code).toBe("not_found");
+        expect(isOcaError(e) && e.code).toBe("not_found");
       }
     }
     expect(await verifyAccessToken(deps(), access)).not.toBeNull();

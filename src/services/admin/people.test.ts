@@ -151,7 +151,7 @@ describe("removePerson", () => {
       grantId: grant.id,
       kind: "access",
       tokenHash: "hash-access",
-      resource: "https://caldo.example/mcp",
+      resource: "https://oca.example/mcp",
       expiresAt: new Date("2026-11-10T14:00:00.000Z"),
     });
 

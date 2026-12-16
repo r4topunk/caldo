@@ -40,7 +40,7 @@ describe("agentStates", () => {
       userId: member,
       name: "laptop",
       tokenHash: "hash-member",
-      prefix: "caldo_pat_test",
+      prefix: "oca_pat_test",
       clientLabel: "claude-code",
       lastUsedAt: new Date("2026-11-09T12:00:00.000Z"),
     });
@@ -65,7 +65,7 @@ describe("agentStates", () => {
         grantId: g.id,
         kind: "refresh" as const,
         tokenHash: `hash-refresh-${i}`,
-        resource: "https://caldo.example/mcp",
+        resource: "https://oca.example/mcp",
         expiresAt: new Date("2026-12-10T13:00:00.000Z"),
       })),
     );
@@ -80,7 +80,7 @@ describe("agentStates", () => {
     expect(states.get(other)?.state).toBe("no_agent");
   });
 
-  it("ignores a grant left behind by a later sign-in once its tokens expired or were revoked (CALDO-28)", async () => {
+  it("ignores a grant left behind by a later sign-in once its tokens expired or were revoked", async () => {
     const w = await createWorld();
     const { member } = w.users;
     await w.db.insert(identity).values({ organizationId: w.orgId, userId: member, provider: "github", providerUserId: "gh-m" });

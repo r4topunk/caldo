@@ -99,7 +99,7 @@ describe("getSidebar", () => {
       grantId: grant.id,
       kind: "refresh",
       tokenHash: "hash-refresh",
-      resource: "https://caldo.example/mcp",
+      resource: "https://oca.example/mcp",
       expiresAt: new Date("2026-12-10T13:00:00.000Z"),
     });
     expect((await sidebar("member")).agent).toEqual({

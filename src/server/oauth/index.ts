@@ -1,5 +1,5 @@
 /**
- * MCP OAuth endpoints (app v3, A4). Caldo is the authorization server for its own /mcp resource.
+ * MCP OAuth endpoints (app v3, A4). OCA is the authorization server for its own /mcp resource.
  *
  * Mounted by app.ts:
  *   /.well-known/oauth-protected-resource[/mcp]   RFC 9728 metadata for /mcp
@@ -22,7 +22,7 @@ import {
   RevokeRequest,
   TokenRequest,
 } from "@/contracts/oauth";
-import { isCaldoError } from "@/domain/errors";
+import { isOcaError } from "@/domain/errors";
 import { appOrigin, SESSION_COOKIE } from "@/server/auth/config";
 import { getRequestDb, isSameOrigin, resolveSessionCookie, type AuthEnv } from "@/server/auth/middleware";
 import {
@@ -142,7 +142,7 @@ export function createOAuthRoutes(deps: OAuthRoutesDeps = {}) {
       c.header("Referrer-Policy", "no-referrer");
       return c.redirect(location, 303);
     } catch (e) {
-      if (isCaldoError(e)) return c.json(e.toJSON(), e.code === "forbidden" ? 403 : 400);
+      if (isOcaError(e)) return c.json(e.toJSON(), e.code === "forbidden" ? 403 : 400);
       throw e;
     }
   });

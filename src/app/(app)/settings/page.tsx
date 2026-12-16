@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/app/_lib/session";
 import { LoadingNote } from "@/components/fallbacks";
 import { LanguageForm } from "@/components/settings/language-form";
-import { GroupHeader, PageHead } from "@/components/ui-caldo";
+import { GroupHeader, PageHead } from "@/components/ui-oca";
 import { messages, pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { setLocaleAction } from "./actions";

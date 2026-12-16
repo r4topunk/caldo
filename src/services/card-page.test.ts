@@ -134,7 +134,7 @@ describe("getCardPage", () => {
     expect((await page("admin", "GROVE-1")).card.ref).toBe("GROVE-1");
   });
 
-  it("is not_found, not a database error, for a number beyond int4 (CALDO-43)", async () => {
+  it("is not_found, not a database error, for a number beyond int4", async () => {
     for (const ref of ["ID-99999999999", "SOLAR-2147483648", "SOLAR-0"]) {
       expect(await errorOf(() => getCardPage(as("member"), { ref }))).toMatchObject({ code: "not_found" });
     }

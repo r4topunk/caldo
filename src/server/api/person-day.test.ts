@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CaldoErrorSchema, PeopleResponse, PersonDayResponse } from "@/contracts";
+import { OcaErrorSchema, PeopleResponse, PersonDayResponse } from "@/contracts";
 import type { AuthEnv } from "@/server/auth";
 import { createCard } from "@/services/cards";
 import { createWorld, type World } from "@/services/testing";
@@ -22,7 +22,7 @@ const get = (path: string, headers: Record<string, string> = {}) =>
 
 async function expectError(res: Response, status: number, code: string) {
   expect(res.status).toBe(status);
-  expect(CaldoErrorSchema.parse(await res.json()).code).toBe(code);
+  expect(OcaErrorSchema.parse(await res.json()).code).toBe(code);
 }
 
 beforeEach(async () => {

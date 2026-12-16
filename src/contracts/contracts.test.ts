@@ -185,13 +185,13 @@ describe("outputs", () => {
     const token = {
       id: "6f1c2a3e-1b2c-4d5e-8f90-1234567890ab",
       name: "laptop",
-      prefix: "caldo_pat_ab12",
+      prefix: "oca_pat_ab12",
       client_label: "claude-code",
       created_at: "2026-11-10T15:00:00.000Z",
       last_used_at: null,
       revoked_at: null,
     };
-    expect(CreateTokenOutput.safeParse({ token, secret: "caldo_pat_xyz" }).success).toBe(true);
+    expect(CreateTokenOutput.safeParse({ token, secret: "oca_pat_xyz" }).success).toBe(true);
     expect(CreateTokenOutput.safeParse({ token, secret: "ghp_xyz" }).success).toBe(false);
   });
 });

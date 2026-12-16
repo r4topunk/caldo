@@ -7,7 +7,7 @@ import { RefText } from "@/components/feed/ref-text";
 import { StatusMark } from "@/components/feed/status-mark";
 import { relativeTime } from "@/components/feed/format";
 import { daysBetween, feedWords, localParts } from "@/components/feed/words";
-import { Group, GroupHeader, OpenCardRow, PageHead, Panel, SayToAgent } from "@/components/ui-caldo";
+import { Group, GroupHeader, OpenCardRow, PageHead, Panel, SayToAgent } from "@/components/ui-oca";
 import type { Locale } from "@/i18n/locale";
 import { meWords } from "./words";
 

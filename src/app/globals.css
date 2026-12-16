@@ -42,7 +42,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* Caldo additions (DESIGN.md) */
+  /* OCA additions (DESIGN.md) */
   --color-faint: var(--faint);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -235,7 +235,7 @@
 }
 
 /* Reduced motion: opacity only, no movement, no stagger (DESIGN.md "Motion" rule 8). Animations
-   keep running so fades still read, but every keyframe that moves is overridden in caldo.css. */
+   keep running so fades still read, but every keyframe that moves is overridden in oca.css. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

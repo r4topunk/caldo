@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ConnectionList, TokenList } from "@/components/agents/lists";
 import { CreateTokenForm } from "@/components/tokens/create-token-form";
 import { LoadingNote } from "@/components/fallbacks";
-import { GroupHeader, PageHead } from "@/components/ui-caldo";
+import { GroupHeader, PageHead } from "@/components/ui-oca";
 import { messages, pageTitle } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { listConnections } from "@/services/connections";

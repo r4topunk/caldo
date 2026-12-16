@@ -1,10 +1,10 @@
-# DESIGN.md — Caldo design direction
+# DESIGN.md — OCA design direction
 
 > 2026-11-20. Direction "Documento" (a Notion page), chosen after three shadcn prototypes. Reference mock: `docs/ui/ds/v4-documento.html` (the approved screen, interactive: filters, density, motion). When this file and an older file in `docs/ui/ds/` disagree, this file wins; `docs/03-spec.md` still wins over both on behavior.
 
 ## TL;DR
 
-- **Notion page, shadcn parts.** Warm graphite on white (dark: Notion graphite), one centered column, no boxes around lists, hairlines between rows, system font. Components are shadcn (`src/components/ui`) on the semantic tokens of `src/app/globals.css`; app-specific pieces live in `src/components/ui-caldo`.
+- **Notion page, shadcn parts.** Warm graphite on white (dark: Notion graphite), one centered column, no boxes around lists, hairlines between rows, system font. Components are shadcn (`src/components/ui`) on the semantic tokens of `src/app/globals.css`; app-specific pieces live in `src/components/ui-oca`.
 - **Color means outcome, nothing else.** Five families: Concluiu (green), Começou (blue), Em espera (amber), Pedido (purple), neutral (gray: Registro, Novo card, Editou, Descartou). Project and person identity is an icon or a photo, never a hue.
 - **Color sits in one fixed column.** Every timeline row starts with its outcome tag at the same x, so a day reads as a vertical stripe of outcomes.
 - **"You" is the only brand blue.** `Pedido → você` is the only solid tag; rows addressed to you (a request to you, a mention of you) get a brand wash and a 2px brand edge.
@@ -22,7 +22,7 @@
 
 ## Tokens
 
-Names are shadcn's plus Caldo additions. Values are the approved mock's; `globals.css` is the source of truth once implemented.
+Names are shadcn's plus OCA additions. Values are the approved mock's; `globals.css` is the source of truth once implemented.
 
 ### Surface and text
 
@@ -138,4 +138,4 @@ Rules:
 
 - "Que sigo" left with the view tabs; if it comes back it becomes a pinned option at the top of Pessoa.
 - Grouping by project inside a day was prototyped (`v4-documento.html`, "Por projeto") and not chosen as default; not built.
-- Meu dia, Cards, Time, Projeto and the person page came back on 2026-11-21 (CALDO-36) with their app-v3 layout on the new tokens; they do not follow this file's anatomy yet.
+- Meu dia, Cards, Time, Projeto and the person page came back on 2026-11-21 with their app-v3 layout on the new tokens; they do not follow this file's anatomy yet.

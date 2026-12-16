@@ -1,4 +1,6 @@
-<h1 align="center">Caldo</h1>
+<h1 align="center">OCA</h1>
+
+<p align="center"><em>Organização Coletiva com Agentes</em> · Portuguese for "collective organization with agents". An <em>oca</em> is a communal house: everyone under one roof.</p>
 
 <p align="center">
   <strong>A shared board your team updates by talking to its own AI agents.</strong><br>
@@ -14,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/01-good-morning.gif" width="100%" alt="A person types 'good morning' in a terminal agent; the agent calls Caldo's check_in tool and lists a new request, two cards in doing and one stale card, while the My day page on the right highlights the same cards.">
+  <img src="docs/media/01-good-morning.gif" width="100%" alt="A person types 'good morning' in a terminal agent; the agent calls OCA's check_in tool and lists a new request, two cards in doing and one stale card, while the My day page on the right highlights the same cards.">
 </p>
 
 <p align="center"><sub>Say "good morning" and your agent calls <code>check_in</code>: new requests, the cards you're working on and the stale ones, with the same count as My day in the app.</sub></p>
@@ -25,7 +27,7 @@
 
 ## Contents
 
-- [What is Caldo](#what-is-caldo)
+- [What is OCA](#what-is-oca)
 - [How it works](#how-it-works)
 - [The agent workflow](#the-agent-workflow)
 - [The web app](#the-web-app)
@@ -37,9 +39,9 @@
 - [Contributing](#contributing)
 - [License](#license)
 
-## What is Caldo
+## What is OCA
 
-Boards go stale because updating them is extra work, done after the real work, in another tab. Caldo moves that work to where people already are: talking to an AI agent. Each person's agent does the updating, and the person approves every write.
+Boards go stale because updating them is extra work, done after the real work, in another tab. OCA moves that work to where people already are: talking to an AI agent. Each person's agent does the updating, and the person approves every write.
 
 - **Talk to your agent.** "I'm taking the pricing review", "log it and tell Bruno", "I'm waiting on Diego until Thursday".
 - **Review the exact write.** The agent shows project, card and text before anything is recorded. Nothing is written without your yes.
@@ -53,7 +55,7 @@ The web app is read-first: you rarely click to edit.
 sequenceDiagram
   actor P as Person
   participant A as Their agent (any MCP client)
-  participant C as Caldo /mcp
+  participant C as OCA /mcp
   participant W as Web app
   P->>A: "I'm taking the pricing review"
   A->>C: search_cards (read)
@@ -83,7 +85,7 @@ sequenceDiagram
 
 ## The agent workflow
 
-A day with Caldo, as Ana from the demo team. The tool calls and their results in every GIF are real calls to a local instance with the demo data; the agent's replies are scripted to follow the server instructions in `src/server/mcp/instructions.ts`. The recording kit is in `scripts/demo/`.
+A day with OCA, as Ana from the demo team. The tool calls and their results in every GIF are real calls to a local instance with the demo data; the agent's replies are scripted to follow the server instructions in `src/server/mcp/instructions.ts`. The recording kit is in `scripts/demo/`.
 
 > The demo team writes its cards in Portuguese, so card titles below are in Portuguese while the conversation is in English. Refs and tool calls don't depend on the language.
 
@@ -233,7 +235,7 @@ From the routine in `src/server/mcp/instructions.ts`. Writes happen only after a
 |---|---|
 | "good morning", "what do I have today" | `check_in` |
 | "I'm doing X" | `search_cards`, then `set_status` on the card found, or `create_card` with status `doing` |
-| "I made progress on X", "log it in caldo" | `log_update` (text, optional link) |
+| "I made progress on X", "log it in oca" | `log_update` (text, optional link) |
 | "let John know", "tag John on this" | `log_update` with `@john` in the text |
 | "ask John to do Z" | `create_card` with `owner: "john"`, status `todo` |
 | "hand X to John" | `update_card` with the new owner (history is kept) |
@@ -294,8 +296,8 @@ It seeds a fictional organization, Solar, with 7 people and 6 projects (BIRCH, G
 **Claude Code** (OAuth; opens the browser to sign in with GitHub):
 
 ```sh
-claude mcp add --scope user --transport http caldo http://localhost:3000/mcp
-claude mcp login caldo
+claude mcp add --scope user --transport http oca http://localhost:3000/mcp
+claude mcp login oca
 ```
 
 **Other clients** (Claude, ChatGPT, Cursor, Codex): step-by-step instructions are on the app's `/connect` page.
@@ -305,10 +307,10 @@ claude mcp login caldo
 ```json
 {
   "mcpServers": {
-    "caldo": {
+    "oca": {
       "type": "http",
       "url": "http://localhost:3000/mcp",
-      "headers": { "Authorization": "Bearer [CALDO_TOKEN]" }
+      "headers": { "Authorization": "Bearer [OCA_TOKEN]" }
     }
   }
 }
@@ -349,7 +351,7 @@ src/app/         Next.js pages (App Router)
 - **Stack:** Next.js (App Router) · Hono · Drizzle + Postgres · Zod · Vitest with PGlite (tests run against the real migrations) · Tailwind + shadcn/ui.
 - **One service layer.** REST routes and MCP tools parse input, call a service, format output. Errors are one domain type with the codes `missing_fields`, `forbidden`, `not_found`, `invalid_value`, `undo_expired`, serialized the same way on both surfaces.
 - **One `can()`** decides every permission. No access to a project reads as `not_found`.
-- **OAuth for MCP.** Caldo is its own authorization server: GitHub sign-in, PKCE (S256), dynamic client registration or Client ID Metadata Documents.
+- **OAuth for MCP.** OCA is its own authorization server: GitHub sign-in, PKCE (S256), dynamic client registration or Client ID Metadata Documents.
 - **REST API** at `/api/v1`, with OpenAPI 3.1 for the read-only routes at `/api/v1/openapi.json`.
 
 Read [`AGENTS.md`](AGENTS.md) for the architecture rules and where things live, [`docs/03-spec.md`](docs/03-spec.md) for the spec (data model, status rules, authorization matrix, MCP contracts), and [`DESIGN.md`](DESIGN.md) for the design direction.

@@ -6,7 +6,7 @@ import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";
 import { parseInput } from "@/contracts";
-import { CaldoError, invalidValue, isCaldoError, type ErrorCode } from "@/domain/errors";
+import { OcaError, invalidValue, isOcaError, type ErrorCode } from "@/domain/errors";
 
 /** HTTP status per error code for /api/v1. Validation errors are 400. */
 export const REST_ERROR_STATUS: Record<ErrorCode, ContentfulStatusCode> = {
@@ -17,13 +17,13 @@ export const REST_ERROR_STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   undo_expired: 409,
 };
 
-export function errorResponse(c: Context, error: CaldoError) {
+export function errorResponse(c: Context, error: OcaError) {
   return c.json(error.toJSON(), REST_ERROR_STATUS[error.code]);
 }
 
 /** Hono `onError` for the REST app: domain errors keep their shape, anything else is a 500. */
 export function onApiError(error: Error, c: Context) {
-  if (isCaldoError(error)) return errorResponse(c, error);
+  if (isOcaError(error)) return errorResponse(c, error);
   console.error(JSON.stringify({ level: "error", scope: "api", path: c.req.path, message: error.message }));
   return c.json({ code: "internal_error", message: "Internal server error." }, 500);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CaldoError } from "./errors";
+import { OcaError } from "./errors";
 import {
   type CardState,
   type Clock,
@@ -30,14 +30,14 @@ const blank: CardState = {
 
 const owned: CardState = { ...blank, status: "todo", ownerId: "user-1" };
 
-function caught(fn: () => unknown): CaldoError {
+function caught(fn: () => unknown): OcaError {
   try {
     fn();
   } catch (e) {
-    if (e instanceof CaldoError) return e;
+    if (e instanceof OcaError) return e;
     throw e;
   }
-  throw new Error("expected a CaldoError");
+  throw new Error("expected a OcaError");
 }
 
 const fullFields = {
@@ -469,7 +469,7 @@ describe("planCreate", () => {
 
 describe("validateTitle", () => {
   it("trims before measuring", () => {
-    expect(() => validateTitle("  ab  ")).toThrow(CaldoError);
+    expect(() => validateTitle("  ab  ")).toThrow(OcaError);
     expect(validateTitle("  abc  ")).toBe("abc");
   });
 });
